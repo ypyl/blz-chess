@@ -10,7 +10,10 @@ navigation, no sidebar, no footer, no coordinates on the squares (a casual playe
 counts files better with clean squares than with labels in the corners).
 
 - Page background `#1f1c18`, panels `#262220`, borders `#3a352f`.
-- Text `#f4f1e8`, secondary text `#a29c90`, accent `#e8c25a`.
+- Text `#f4f1e8`, secondary text `#a29c90`, accent `#e8c25a`, deep accent `#c39a35`.
+- A mark for a move that gave the game away is `#d96a52`, the one colour the palette did
+  not already have. Gold means "the engine likes this" on both arrows and every on-state,
+  so a bad move cannot borrow it.
 - Board light squares `#f0eed6`, dark squares `#7d945d`.
 - The board is square, as wide as the column allows, capped at 34rem, with a soft
   shadow so it sits on the page rather than floating.
@@ -51,12 +54,30 @@ counts files better with clean squares than with labels in the corners).
   than positioned: the number a player wants is "who is ahead", and the pieces to work it
   out are already on the shelf. A pawn counts 1, knight and bishop 3, rook 5, queen 9.
   An empty shelf shows no number, so an opening board stays quiet.
-- A "Hints" switch in the header turns on a suggested move: the engine's best move for
-  the player, drawn as a dashed, thinner, dimmer version of the same arrow, so "it
-  played there" and "you could play there" cannot be confused, including for a reader
-  who cannot separate the two colours. Asked at the coach's strength, never the
-  opponent's. The switch is off on load and not remembered; a hidden line names the
-  move for a screen reader, because an arrow says nothing aloud.
+- Two switches in the header are symbols rather than words: a light bulb for hints and a
+  speech bubble with a tick for the marks. A switch you hold on is a state, and a word for
+  it costs width the header does not have beside the level list on a phone. Each is square,
+  scaled with the rest of the app, never smaller than a comfortable thumb, and carries its
+  name on the button, so a screen reader still hears what the glyph means. Undo and Restart
+  stay words: they are momentary verbs, and the two that stay on when pressed are the two
+  that shrink.
+- The hints switch turns on a suggested move: the engine's best move for the player, drawn
+  as a dashed, thinner, dimmer version of the same arrow, so "it played there" and "you
+  could play there" cannot be confused, including for a reader who cannot separate the two
+  colours. Asked at the coach's strength, never the opponent's. The switch is off on load
+  and not remembered; a hidden line names the move for a screen reader, because an arrow
+  says nothing aloud.
+- The marks switch turns on a verdict on each of your moves: a filled disc in the top corner
+  of the square the piece landed on, holding a glyph in the page colour. Best is a star on
+  the accent gold, good a tick on the secondary grey, dubious a question mark on the deep
+  accent, bad a cross on the brick red. Disc and glyph, rather than a coloured glyph: the
+  ratio then does not depend on whether the square underneath is light or dark, and
+  `verify.sh` holds all four. The four shapes differ, so the marks survive a greyscale
+  screenshot and a colour-blind eye, which `DESIGN.md` already required of everything on the
+  board. The disc sits over the computer's arrow and not under it, because the arrow is a
+  line and the mark is the thing being read. It is out of flow, so it cannot resize a cell,
+  and it carries no words: the board says nothing about the verdict aloud, which is the
+  price of a glyph with no text.
 - A piece can be picked up and dropped on its destination. Pressing one of the
   player's own pieces takes hold of it once the pointer has travelled 6 CSS pixels,
   and its legal destinations light up while it travels; letting go on one plays the

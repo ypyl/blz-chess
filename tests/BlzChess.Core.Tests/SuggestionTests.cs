@@ -205,17 +205,17 @@ internal sealed class CoachEngine : IEngine
 
     public int CoachCalls { get; private set; }
 
-    public Task<Move?> BestMoveAsync(string fen, Level level, CancellationToken cancellationToken = default)
+    public Task<EngineAnswer?> SearchAsync(string fen, Level level, CancellationToken cancellationToken = default)
     {
         if (level != Level.Coach)
         {
-            return _opponent.BestMoveAsync(fen, level, cancellationToken);
+            return _opponent.SearchAsync(fen, level, cancellationToken);
         }
 
         CoachCalls++;
         var move = _suggestions.Count > 0 && Move.TryParseUci(_suggestions.Dequeue(), out var parsed)
             ? parsed
             : (Move?)null;
-        return Task.FromResult(move);
+        return Task.FromResult<EngineAnswer?>(new EngineAnswer(null, null, move));
     }
 }

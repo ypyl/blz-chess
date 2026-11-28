@@ -36,13 +36,39 @@ function fail(message) {
   }
 }
 
+// The engine's own rating of the position in the last line that carried one. A `cp` line
+// and a `mate` line cannot both be current, so each clears the other: a search that
+// changes its mind about a mate must not leave the old score standing beside it.
+function takeScore(line, request) {
+  const match = /(?:^|\s)score (cp|mate) (-?\d+)/.exec(line);
+  if (!match) {
+    return;
+  }
+
+  if (match[1] === 'cp') {
+    request.cp = Number(match[2]);
+    request.mate = null;
+  } else {
+    request.cp = null;
+    request.mate = Number(match[2]);
+  }
+}
+
 function onLine(line) {
+  if (pending) {
+    takeScore(line, pending);
+  }
+
   if (line.startsWith('bestmove')) {
     const move = line.split(/\s+/)[1];
     if (pending) {
       const request = pending;
       pending = null;
-      request.resolve(!move || move === '(none)' ? null : move);
+      request.resolve({
+        best: !move || move === '(none)' ? null : move,
+        cp: request.cp,
+        mate: request.mate,
+      });
     }
     return;
   }
@@ -80,15 +106,20 @@ async function play(fen, skillLevel, depth, moveTimeMs) {
   worker.postMessage(`position fen ${fen}`);
 
   const reply = new Promise((resolve, reject) => {
-    pending = { resolve, reject };
+    pending = { cp: null, mate: null, resolve, reject };
   });
 
-  worker.postMessage(`go depth ${depth} movetime ${moveTimeMs}`);
+  // A move time of zero means depth alone. A judgement has to be the same judgement when
+  // the player takes the move back and plays it again, and a search that stops on a clock
+  // answers differently on a slow phone.
+  worker.postMessage(moveTimeMs > 0
+    ? `go depth ${depth} movetime ${moveTimeMs}`
+    : `go depth ${depth}`);
   return reply;
 }
 
-/// The engine's move in UCI form, or null when the engine has nothing to say.
-export function bestMove(fen, skillLevel, depth, moveTimeMs) {
+/// The engine's move and its last rating of the position, either of which may be null.
+export function search(fen, skillLevel, depth, moveTimeMs) {
   // One request at a time: a second `go` while the first is running would mix
   // bestmove lines and hand one request another's answer.
   const run = queue.then(() => play(fen, skillLevel, depth, moveTimeMs));

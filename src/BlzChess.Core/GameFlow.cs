@@ -30,10 +30,40 @@ public sealed class GameFlow
 
     private int _suggestionToken;
 
+    /// <summary>
+    /// The engine's answers, by position. A position's worth belongs to the position, not
+    /// to the move that reached it, so a take-back, a restart, and a switch flipped off and
+    /// on again all reuse what is already here. The task is kept rather than the answer, so
+    /// a question that is still being answered is awaited instead of asked twice.
+    /// </summary>
+    private readonly Dictionary<string, Task<EngineAnswer?>> _scores = [];
+
+    // The player's last move, with the two positions a verdict needs and the facts that
+    // decide whether there is a verdict worth giving.
+    private LastMove? _lastMove;
+    private int _markToken;
+    private int _markedPly;
+
+    /// <summary>
+    /// Enough positions for the longest game anyone plays, and a ceiling, because the
+    /// dictionary lives as long as the page does.
+    /// </summary>
+    // shortcut: the cache forgets everything at the ceiling instead of evicting the oldest, revisit if a page ever plays enough games to reach it
+    private const int ScoreCacheLimit = 400;
+
     public GameStage Stage { get; private set; } = GameStage.Playing;
 
     /// <summary>Whether the page shows a suggested move. Off until the player asks.</summary>
     public bool Hints { get; private set; }
+
+    /// <summary>Whether the page marks how good each of the player's moves was. Off until asked.</summary>
+    public bool Marks { get; private set; }
+
+    /// <summary>
+    /// The verdict on the move just played, or nothing. One at a time: the board has no
+    /// move list, and a mark left behind on a square the game has moved past is a lie.
+    /// </summary>
+    public MoveVerdict? Verdict { get; private set; }
 
     /// <summary>
     /// The move the engine considers best for the player in the position on the board, or
@@ -55,10 +85,18 @@ public sealed class GameFlow
             return false;
         }
 
+        // Read before the move is applied, because a verdict needs both positions and the
+        // game keeps only the one it is standing on.
+        var before = Session.Game.Fen;
+        var legal = Session.Game.LegalMoves().Count;
         if (!Session.TryPlayerMove(move, out applied))
         {
             return false;
         }
+
+        _lastMove = new LastMove(applied, before, Session.Game.Fen, legal, Session.Game.Moves.Count);
+        _markToken++;
+        Verdict = null;
 
         // The suggestion was about the position before this move.
         DropSuggestion();
@@ -100,6 +138,83 @@ public sealed class GameFlow
     }
 
     /// <summary>
+    /// Turns the marks on or off. On asks the engine to rate the position on the board, so
+    /// the next move is judged the moment it is played; off takes the mark away and stops
+    /// the questions. Never blocks: the answer is kept in the cache, not waited for.
+    /// </summary>
+    public void ToggleMarks()
+    {
+        Marks = !Marks;
+        DropMark();
+
+        if (Marks && Stage == GameStage.Playing && Session.Game.Position.SideToMove == Session.PlayerColor)
+        {
+            _ = AskAsync(Session.Game.Fen);
+        }
+    }
+
+    /// <summary>
+    /// Judges the player's last move, and returns true when the board has a new verdict to
+    /// draw. Called after the computer has answered, so the marking search never delays
+    /// the reply. Costs one engine question per half-move: the other one was asked while
+    /// the player was thinking.
+    /// </summary>
+    public async Task<bool> GradeAsync(CancellationToken cancellationToken = default)
+    {
+        if (!Marks || _lastMove is not { } last || last.Ply == _markedPly)
+        {
+            return false;
+        }
+
+        if (!MoveGrader.WorthMarking(last.Ply, last.LegalCount))
+        {
+            return false;
+        }
+
+        var played = last.Played;
+
+        // A move that mates is the best move there is, and no search can improve on it.
+        if (Session.Result is { Kind: ResultKind.Checkmate } result && result.Winner == Session.PlayerColor)
+        {
+            _markedPly = last.Ply;
+            Verdict = new MoveVerdict(played, MoveQuality.Best);
+            return true;
+        }
+
+        var token = _markToken;
+        var before = await AskAsync(last.BeforeFen, cancellationToken).ConfigureAwait(false);
+        var after = await AskAsync(last.AfterFen, cancellationToken).ConfigureAwait(false);
+
+        // The board can move while the engine is answering: a take-back, a new game, or a
+        // second move. A mark for a position that is no longer there is worse than no mark.
+        if (token != _markToken)
+        {
+            return false;
+        }
+
+        // Answered either way, so this move is never asked about twice, even when the
+        // engine could not give a verdict.
+        _markedPly = last.Ply;
+
+        if (MoveGrader.Grade(before, after, played) is not { } quality)
+        {
+            return false;
+        }
+
+        Verdict = new MoveVerdict(played, quality);
+
+        // The position the player is looking at now is the baseline for the next move, and
+        // the player is thinking: ask it now rather than in the middle of their move. A
+        // finished game has no next move, so there is nothing to get ready.
+        if (Stage == GameStage.Playing)
+        {
+            _ = AskAsync(Session.Game.Fen);
+        }
+
+        return true;
+    }
+
+    /// <summary>
     /// Asks the engine for the best move in the position on the board and keeps the
     /// answer if it is still wanted when it arrives. Never blocks: the caller does not
     /// wait to let the player move.
@@ -122,7 +237,7 @@ public sealed class GameFlow
         var token = ++_suggestionToken;
         var fen = Session.Game.Fen;
         var legal = Session.Game.LegalMoves().ToHashSet();
-        var answer = await _engine.BestMoveAsync(fen, Level.Coach, cancellationToken).ConfigureAwait(false);
+        var answer = await _engine.SearchAsync(fen, Level.Coach, cancellationToken).ConfigureAwait(false);
 
         // A slow answer can arrive after the player moved, took a move back, started a new
         // game, or switched hints off. An arrow for a position that is no longer on the
@@ -132,7 +247,7 @@ public sealed class GameFlow
             return;
         }
 
-        Suggestion = answer is { } move && legal.Contains(move) ? move : null;
+        Suggestion = answer?.Best is { } move && legal.Contains(move) ? move : null;
     }
 
     /// <summary>
@@ -158,6 +273,7 @@ public sealed class GameFlow
         }
 
         DropSuggestion();
+        DropMark();
         return true;
     }
 
@@ -174,6 +290,7 @@ public sealed class GameFlow
         }
 
         DropSuggestion();
+        DropMark();
         Start(Level);
         return true;
     }
@@ -185,6 +302,7 @@ public sealed class GameFlow
     public void NewGame()
     {
         DropSuggestion();
+        DropMark();
         Start(Level);
     }
 
@@ -196,6 +314,52 @@ public sealed class GameFlow
     {
         _suggestionToken++;
         Suggestion = null;
+    }
+
+    /// <summary>
+    /// Forgets the verdict without asking for a new one. Used where the board moved without
+    /// a move being played, and where the switch went off.
+    /// </summary>
+    private void DropMark()
+    {
+        _markToken++;
+        _markedPly = 0;
+        _lastMove = null;
+        Verdict = null;
+    }
+
+    /// <summary>
+    /// The engine's answer for one position, asked once. A failed question is forgotten so
+    /// the next move asks again instead of re-raising the same failure all game.
+    /// </summary>
+    private Task<EngineAnswer?> AskAsync(string fen, CancellationToken cancellationToken = default)
+    {
+        if (_scores.TryGetValue(fen, out var known))
+        {
+            return known;
+        }
+
+        if (_scores.Count >= ScoreCacheLimit)
+        {
+            _scores.Clear();
+        }
+
+        var answer = FetchAsync(fen, cancellationToken);
+        _scores[fen] = answer;
+        return answer;
+    }
+
+    private async Task<EngineAnswer?> FetchAsync(string fen, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await _engine.SearchAsync(fen, Level.Grader, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception)
+        {
+            _scores.Remove(fen);
+            return null;
+        }
     }
 
     private void Start(Level level)
@@ -213,4 +377,11 @@ public sealed class GameFlow
             Stage = GameStage.Finished;
         }
     }
+
+    /// <summary>
+    /// The player's last move with everything a verdict needs: the position it was played
+    /// in, the position it produced, how many moves the rules offered, and which half-move
+    /// of the game it was.
+    /// </summary>
+    private readonly record struct LastMove(Move Played, string BeforeFen, string AfterFen, int LegalCount, int Ply);
 }

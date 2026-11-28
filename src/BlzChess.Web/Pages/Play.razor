@@ -28,13 +28,35 @@
                     Undo
                 </button>
             }
+            @* The two toggles are symbols: a switch you hold on is a state, and a word for
+               it costs width the header does not have on a phone. The name is on the
+               button, so a screen reader still hears what the glyph means. *@
             <button type="button"
-                    class="ghost @(_flow.Hints ? "on" : null)"
+                    class="ghost icon @(_flow.Hints ? "on" : null)"
                     aria-pressed="@(_flow.Hints ? "true" : "false")"
+                    aria-label="Hints"
                     title="Show the move the engine likes best"
                     @onclick="ToggleHintsAsync">
-                Hints
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M12 2.4a6.5 6.5 0 0 0-3.8 11.8c.5.4.8 1 .8 1.6v.5h6v-.5c0-.6.3-1.2.8-1.6A6.5 6.5 0 0 0 12 2.4Z" />
+                    <rect x="9" y="17.6" width="6" height="1.7" rx=".8" />
+                    <rect x="9.6" y="20.2" width="4.8" height="1.4" rx=".7" />
+                </svg>
             </button>
+            @if (_flow.Stage == GameStage.Playing)
+            {
+                <button type="button"
+                        class="ghost icon @(_flow.Marks ? "on" : null)"
+                        aria-pressed="@(_flow.Marks ? "true" : "false")"
+                        aria-label="Marks"
+                        title="Mark how good each of your moves was"
+                        @onclick="ToggleMarks">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M3.6 3.9h16.8a1.7 1.7 0 0 1 1.7 1.7v8.6a1.7 1.7 0 0 1-1.7 1.7H10l-4.6 3.7v-3.7H3.6a1.7 1.7 0 0 1-1.7-1.7V5.6a1.7 1.7 0 0 1 1.7-1.7Z" />
+                        <path class="cut" d="m7.2 10 2.7 2.7 5.5-5.5" />
+                    </svg>
+                </button>
+            }
             <button type="button" class="ghost" @onclick="HeaderAction">@HeaderActionLabel</button>
         </div>
     </header>
@@ -77,6 +99,34 @@
                            its piece, and a non-empty alt paints as text while the
                            SVG loads, which is the flash this change removes. *@
                         <img src="@PiecePath(piece)" alt="" aria-hidden="true" draggable="false" />
+                    }
+                    @* The verdict on the move just played, on the square it landed on. Drawn,
+                       not written: it carries no name and no number, so the board says what
+                       it said before about the square itself. Out of flow, so it cannot
+                       change a cell or push the board. *@
+                    @if (_flow.Verdict is { } verdict && verdict.Square == square)
+                    {
+                        <span class="mark @MarkClass(verdict.Quality)" aria-hidden="true">
+                            <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                                @switch (verdict.Quality)
+                                {
+                                    case MoveQuality.Best:
+                                        <polygon points="16 3 19.7 12.4 29.6 12.9 21.9 19.2 24.5 28.8 16 23.3 7.5 28.8 10.1 19.2 2.4 12.9 12.3 12.4" />
+                                        break;
+                                    case MoveQuality.Good:
+                                        <polyline points="7.5 17 13.5 23 25 8.5" />
+                                        break;
+                                    case MoveQuality.Dubious:
+                                        <path d="M11.8 12.6a4.2 4.2 0 1 1 4.2 6.4v1.6" />
+                                        <circle cx="16" cy="24.4" r="1.8" />
+                                        break;
+                                    default:
+                                        <line x1="9.5" y1="9.5" x2="22.5" y2="22.5" />
+                                        <line x1="22.5" y1="9.5" x2="9.5" y2="22.5" />
+                                        break;
+                                }
+                            </svg>
+                        </span>
                     }
                 </button>
             }
@@ -179,6 +229,24 @@
             await _flow.ToggleHintsAsync();
         }
     }
+
+    private void ToggleMarks()
+    {
+        // One worker: asking for a verdict while the opponent is thinking would queue a
+        // second search behind it and leave the mark for someone else's position.
+        if (!_thinking)
+        {
+            _flow.ToggleMarks();
+        }
+    }
+
+    private static string MarkClass(MoveQuality quality) => quality switch
+    {
+        MoveQuality.Best => "best",
+        MoveQuality.Good => "good",
+        MoveQuality.Dubious => "dubious",
+        _ => "bad",
+    };
 
     private string Status => _flow.Result.IsOver
         ? _flow.Result.Describe(Color.White)
@@ -347,7 +415,21 @@
         ClearSelection();
         _engineMove = null;
         await EngineReplyAsync();
+        await MarkAsync();
         return true;
+    }
+
+    /// <summary>
+    /// Judges the move just played. Called after the reply has been drawn, so the mark
+    /// never delays the computer's move: a verdict arriving a moment late reads as the app
+    /// thinking, and a reply arriving a moment late reads as the app broken.
+    /// </summary>
+    private async Task MarkAsync()
+    {
+        if (await _flow.GradeAsync())
+        {
+            StateHasChanged();
+        }
     }
 
     private string GhostStyle =>

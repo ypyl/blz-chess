@@ -27,6 +27,15 @@ public sealed record Level(int Index, string Name, int SkillLevel, int Depth, in
     public static Level Coach { get; } =
         new(Index: 0, Name: "Coach", SkillLevel: 20, Depth: 12, MoveTimeMs: 600, RandomChance: 0.0);
 
+    /// <summary>
+    /// The strength a move is judged at, never a level the page offers. Depth only and no
+    /// move time, because a verdict has to be the same verdict when the player takes the
+    /// move back and plays it again: a search that stops on a clock answers differently on
+    /// a slow phone.
+    /// </summary>
+    public static Level Grader { get; } =
+        new(Index: 0, Name: "Grader", SkillLevel: 20, Depth: 12, MoveTimeMs: 0, RandomChance: 0.0);
+
     public static Level Weakest => All[0];
 
     public static Level Strongest => All[^1];

@@ -16,14 +16,15 @@ internal sealed class FakeEngine : IEngine
 
     public Level? LastLevel { get; private set; }
 
-    public Task<Move?> BestMoveAsync(string fen, Level level, CancellationToken cancellationToken = default)
+    public Task<EngineAnswer?> SearchAsync(string fen, Level level, CancellationToken cancellationToken = default)
     {
         Calls++;
         LastLevel = level;
         var move = _uci is not null && Move.TryParseUci(_uci, out var parsed) ? parsed : (Move?)null;
-        return Task.FromResult(move);
+        return Task.FromResult<EngineAnswer?>(new EngineAnswer(null, null, move));
     }
 }
+
 /// <summary>An engine that answers a queued script of moves, so a game can be driven to an end.</summary>
 internal sealed class ScriptedEngine : IEngine
 {
@@ -34,9 +35,9 @@ internal sealed class ScriptedEngine : IEngine
         _moves = new Queue<string>(moves);
     }
 
-    public Task<Move?> BestMoveAsync(string fen, Level level, CancellationToken cancellationToken = default)
+    public Task<EngineAnswer?> SearchAsync(string fen, Level level, CancellationToken cancellationToken = default)
     {
         var move = _moves.Count > 0 && Move.TryParseUci(_moves.Dequeue(), out var parsed) ? parsed : (Move?)null;
-        return Task.FromResult(move);
+        return Task.FromResult<EngineAnswer?>(new EngineAnswer(null, null, move));
     }
 }
