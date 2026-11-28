@@ -114,8 +114,8 @@ public sealed class GameSession
 
     private async Task<Move> AskEngine(List<Move> legal, CancellationToken cancellationToken)
     {
-        var reply = await _engine.BestMoveAsync(Fen, Level, cancellationToken).ConfigureAwait(false);
-        if (reply is { } move && legal.Contains(move))
+        var answer = await _engine.SearchAsync(Fen, Level, cancellationToken).ConfigureAwait(false);
+        if (answer?.Best is { } move && legal.Contains(move))
         {
             return move;
         }

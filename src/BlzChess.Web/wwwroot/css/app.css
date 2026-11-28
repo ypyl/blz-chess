@@ -8,6 +8,9 @@
     --board-dark: #7d945d;
     --accent: #e8c25a;
     --accent-deep: #c39a35;
+    /* One colour the palette did not have: a mark for a move that gave the game away.
+       Gold already means "the engine likes this" on both arrows and every on-state. */
+    --bad: #d96a52;
 }
 
 /* One scale for the whole page. Every size in this stylesheet is in rem, so the root
@@ -287,6 +290,62 @@ a {
     cursor: not-allowed;
 }
 
+/* The verdict on the move just played, over the square the piece landed on. Out of flow,
+   so a mark cannot resize a cell or move the board; the disc supplies its own background,
+   so the glyph's contrast is the same on a light square and a dark one. */
+.mark {
+    position: absolute;
+    top: 2%;
+    right: 2%;
+    display: grid;
+    place-items: center;
+    width: 30%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    /* Over the computer's arrow as well as the pieces: the arrow is a line and the mark is
+       the thing being read, so the line goes under. The ring separates the disc from a
+       square of its own colour. */
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 30%);
+    z-index: 1;
+    pointer-events: none;
+}
+
+.mark svg {
+    width: 72%;
+    height: 72%;
+}
+
+.mark svg polygon,
+.mark svg circle {
+    fill: var(--page);
+}
+
+.mark svg path,
+.mark svg polyline,
+.mark svg line {
+    fill: none;
+    stroke: var(--page);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.mark.best {
+    background: var(--accent);
+}
+
+.mark.good {
+    background: var(--muted);
+}
+
+.mark.dubious {
+    background: var(--accent-deep);
+}
+
+.mark.bad {
+    background: var(--bad);
+}
+
 /* The computer's last move, drawn over the board: a shaft between the square
    centres with a head on the destination. Accent colour, mostly opaque, so it reads
    on both square colours, and it never takes a click. */
@@ -342,6 +401,35 @@ a {
 .ghost.on {
     border-color: var(--accent);
     color: var(--accent);
+}
+
+/* The two toggles in the header are symbols. A switch you hold on is a state, and a word
+   for it costs width the header does not have on a phone: the level list takes what the
+   actions leave. The glyph is decorative and the name lives on the button. */
+.ghost.icon {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+}
+
+.ghost.icon svg {
+    width: 1.15rem;
+    height: 1.15rem;
+}
+
+.ghost.icon svg path,
+.ghost.icon svg rect {
+    fill: currentColor;
+}
+
+.ghost.icon svg .cut {
+    fill: none;
+    stroke: var(--page);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 /* The piece in the air, under the pointer and out of the way of the events that

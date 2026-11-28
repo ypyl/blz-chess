@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 using BlzChess.Core;
 
 using Microsoft.JSInterop;
@@ -24,7 +26,7 @@ public sealed class StockfishEngine : IEngine, IAsyncDisposable
         _js = js ?? throw new ArgumentNullException(nameof(js));
     }
 
-    public async Task<Move?> BestMoveAsync(string fen, Level level, CancellationToken cancellationToken = default)
+    public async Task<EngineAnswer?> SearchAsync(string fen, Level level, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(level);
         if (string.IsNullOrWhiteSpace(fen))
@@ -33,11 +35,11 @@ public sealed class StockfishEngine : IEngine, IAsyncDisposable
         }
 
         var module = await ModuleAsync(cancellationToken).ConfigureAwait(false);
-        var uci = await module
-            .InvokeAsync<string?>("bestMove", cancellationToken, fen, level.SkillLevel, level.Depth, level.MoveTimeMs)
+        var answer = await module
+            .InvokeAsync<JsonElement?>("search", cancellationToken, fen, level.SkillLevel, level.Depth, level.MoveTimeMs)
             .ConfigureAwait(false);
 
-        return uci is not null && Move.TryParseUci(uci, out var move) ? move : null;
+        return ToAnswer(answer);
     }
 
     public async ValueTask DisposeAsync()
@@ -59,6 +61,34 @@ public sealed class StockfishEngine : IEngine, IAsyncDisposable
             // The tab navigated away; there is nothing left to clean up.
         }
     }
+
+    /// <summary>
+    /// The module answers with the move it chose and the last score it saw, either of which
+    /// may be absent. Nothing outside this method sees the shape.
+    /// </summary>
+    private static EngineAnswer? ToAnswer(JsonElement? answer)
+    {
+        if (answer is not { ValueKind: JsonValueKind.Object } json)
+        {
+            return null;
+        }
+
+        var move = Text(json, "best");
+        return new EngineAnswer(
+            Number(json, "cp"),
+            Number(json, "mate"),
+            move is not null && Move.TryParseUci(move, out var parsed) ? parsed : null);
+    }
+
+    private static int? Number(JsonElement json, string name) =>
+        json.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number
+            ? value.GetInt32()
+            : null;
+
+    private static string? Text(JsonElement json, string name) =>
+        json.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
+            ? value.GetString()
+            : null;
 
     private async Task<IJSObjectReference> ModuleAsync(CancellationToken cancellationToken)
     {

@@ -7,6 +7,13 @@ are in `AGENTS.md` under **Versions and changelog**.
 
 ### Added
 
+- A "Marks" switch tells you how good each of your moves was: a small mark on the square
+  the piece landed on, best, good, dubious, or bad, worked out against the move the engine
+  would have played. It is judged at full strength whatever opponent you play, so a weak
+  opponent cannot make a bad move look fine. Take the move back and play it again and the
+  same mark comes back, which is the point: the app is a place to try the other move. It is
+  off unless you turn it on, and the opening is left unmarked because there is nothing here
+  to judge it with.
 - A "Hints" switch shows the move the engine considers best for your position, as a
   dashed arrow on the board. It is asked at full strength whatever opponent you play,
   it never plays the move for you, and it is off unless you turn it on.
@@ -20,6 +27,9 @@ are in `AGENTS.md` under **Versions and changelog**.
 
 ### Changed
 
+- The two switches in the header are icons rather than words, so the level, both switches,
+  and both actions still fit one row on a phone. The names are still there for a screen
+  reader.
 - The board keeps its size and the page scrolls when the window is too short for it. The
   board is the game, so a short window no longer hands it a smaller square to make room for
   the header and the shelves. The whole page scales with the width of the window, so the
@@ -44,6 +54,9 @@ are in `AGENTS.md` under **Versions and changelog**.
 
 ### Changed
 
+- The two switches in the header are icons rather than words, so the level, both switches,
+  and both actions still fit one row on a phone. The names are still there for a screen
+  reader.
 - The app has its own icon, a knight on the board's green, instead of the Blazor
   logo the template shipped.
 

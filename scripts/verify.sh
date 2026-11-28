@@ -199,6 +199,63 @@ console.log("a black taken piece reaches " + ratio.toFixed(1) + ":1 on " + tray)
   fi
 fi
 
+# A verdict mark is a filled disc with the page colour drawn on it, so the ratio that
+# matters is between the disc and the page, and it is the same on a light square and a
+# dark one. Four discs, one floor: a mark nobody can read is worse than no mark, because
+# it names a move as bad without saying why.
+if command -v node >/dev/null 2>&1; then
+  marks=$(node -e '
+const fs = require("fs");
+const css = fs.readFileSync("src/BlzChess.Web/wwwroot/css/app.css", "utf8");
+const value = (name) => {
+  const match = css.match(new RegExp("--" + name + ":[ \t]*(#[0-9a-fA-F]{6})"));
+  return match ? match[1] : null;
+};
+const channel = (c) => {
+  const v = parseInt(c, 16) / 255;
+  return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+};
+const luminance = (hex) => 0.2126 * channel(hex.slice(1, 3)) + 0.7152 * channel(hex.slice(3, 5)) + 0.0722 * channel(hex.slice(5, 7));
+const ratio = (a, b) => (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05);
+const page = value("page");
+if (!page) {
+  console.log("the page has no colour of its own, so the marks have nothing to sit on");
+  process.exit(1);
+}
+const failures = [];
+const reached = [];
+for (const name of ["accent", "muted", "accent-deep", "bad"]) {
+  const disc = value(name);
+  if (!disc) {
+    failures.push("the " + name + " disc has no colour");
+    continue;
+  }
+  const mark = ratio(disc, page);
+  reached.push(name + " " + mark.toFixed(1) + ":1");
+  if (mark < 4.5) {
+    failures.push("a mark on " + disc + " reaches " + mark.toFixed(1) + ":1, under the 4.5:1 floor");
+  }
+}
+if (failures.length) {
+  console.log(failures.join("\n"));
+  process.exit(1);
+}
+console.log("four marks reach " + reached.join(", "));
+')
+  if [[ $? -ne 0 ]]; then
+    printf '
+==> Move marks: not readable on their disc
+'
+    printf '%s
+' "$marks" | sed 's/^/  FAIL /'
+    status=1
+  else
+    printf '
+==> Move marks: %s
+' "$marks"
+  fi
+fi
+
 for step in Lint Build Test; do
   cmd=$(fact "$step")
   if [[ -z "$cmd" ]]; then

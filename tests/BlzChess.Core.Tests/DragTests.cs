@@ -165,8 +165,8 @@ public class DragTests
 /// <summary>An engine that answers only when the test says so, so "thinking" can be held.</summary>
 internal sealed class SlowEngine : IEngine
 {
-    public TaskCompletionSource<Move?> Release { get; } = new();
+    public TaskCompletionSource<EngineAnswer?> Release { get; } = new();
 
-    public Task<Move?> BestMoveAsync(string fen, Level level, CancellationToken cancellationToken = default) =>
+    public Task<EngineAnswer?> SearchAsync(string fen, Level level, CancellationToken cancellationToken = default) =>
         Release.Task;
 }

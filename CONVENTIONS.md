@@ -34,6 +34,15 @@ title verbatim; `scripts/check-change.sh` fails when it does not. Rules get
 property-style checks against known positions (perft counts) before they get
 example tests.
 
+## The engine
+
+An engine question whose answer becomes a judgement is asked at a fixed depth, never at a
+move time. A search that stops on a clock answers differently on a slow machine, and a
+verdict that changes when the same move is played twice teaches that the app is arbitrary.
+
+A score the engine reports is stated from the side to move. Turn it around once, where the
+position is known, and never add a score for White to a score for Black.
+
 ## Dependencies
 
 NuGet only. `BlzChess.Core` and the test project commit `packages.lock.json` and
