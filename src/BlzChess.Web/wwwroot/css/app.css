@@ -294,20 +294,23 @@ a {
    so a mark cannot resize a cell or move the board; the disc supplies its own background,
    so the glyph's contrast is the same on a light square and a dark one. */
 .mark {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    /* The ring separates the disc from a square, or from an arrow, of its own colour. */
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 30%);
+    pointer-events: none;
+}
+
+/* On the board: in the corner of the square the move landed on, over the pieces and over
+   the computer's arrow, because the arrow is a line and the mark is the thing being read. */
+.square .mark {
     position: absolute;
     top: 2%;
     right: 2%;
-    display: grid;
-    place-items: center;
     width: 30%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    /* Over the computer's arrow as well as the pieces: the arrow is a line and the mark is
-       the thing being read, so the line goes under. The ring separates the disc from a
-       square of its own colour. */
-    box-shadow: 0 0 0 1px rgb(0 0 0 / 30%);
     z-index: 1;
-    pointer-events: none;
 }
 
 .mark svg {
@@ -349,6 +352,31 @@ a {
 /* The computer's last move, drawn over the board: a shaft between the square
    centres with a head on the destination. Accent colour, mostly opaque, so it reads
    on both square colours, and it never takes a click. */
+/* What the four marks mean. One reserved line under the status, empty while the marks are
+   off, so the switch cannot move the board. The discs are smaller than the ones on the
+   board and behave like punctuation in front of the word they explain. */
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem 0.9rem;
+    min-height: 1.3rem;
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+.legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.legend .mark {
+    width: 1.05rem;
+}
+
 .engine-arrow {
     position: absolute;
     inset: 0;

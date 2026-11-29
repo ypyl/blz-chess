@@ -78,6 +78,14 @@ counts files better with clean squares than with labels in the corners).
   line and the mark is the thing being read. It is out of flow, so it cannot resize a cell,
   and it carries no words: the board says nothing about the verdict aloud, which is the
   price of a glyph with no text.
+- What the four marks mean is said once, under the status, in one row: a small disc and the
+  word it stands for, in the secondary text colour. The row keeps its height whether or not
+  it holds anything, the way each tray does and for the same reason, so turning the marks on
+  cannot move the board; it stays empty while they are off, so a page that never marks a move
+  stays quiet. The words are the page's own text, so the four are read aloud, and the discs
+  beside them are decorative. This is the line that answers "what is that cross", and it is
+  always there rather than behind a hover or a question mark, because a finger has no hover
+  and the question arrives while the player is looking at the mark.
 - A piece can be picked up and dropped on its destination. Pressing one of the
   player's own pieces takes hold of it once the pointer has travelled 6 CSS pixels,
   and its legal destinations light up while it travels; letting go on one plays the

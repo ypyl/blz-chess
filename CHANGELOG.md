@@ -13,7 +13,8 @@ are in `AGENTS.md` under **Versions and changelog**.
   opponent cannot make a bad move look fine. Take the move back and play it again and the
   same mark comes back, which is the point: the app is a place to try the other move. It is
   off unless you turn it on, and the opening is left unmarked because there is nothing here
-  to judge it with.
+  to judge it with. Under the board, one line says what the four marks mean, in words, so
+  nobody has to guess what a cross is.
 - A "Hints" switch shows the move the engine considers best for your position, as a
   dashed arrow on the board. It is asked at full strength whatever opponent you play,
   it never plays the move for you, and it is off unless you turn it on.
