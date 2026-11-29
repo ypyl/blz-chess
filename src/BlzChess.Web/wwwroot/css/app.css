@@ -46,7 +46,14 @@ body {
     /* One line for a tray of taken pieces. Reserved on every screen and in the loading
        view, so a capture cannot change the shell's height and push the board. */
     --tray: 1.75rem;
-    --shell-gap: 0.9rem;
+    /* Five gaps and the padding above and below a 544-pixel board are the whole frame
+       around it. At 0.9rem the shell needed 822 pixels and a laptop window has 809, so the
+       page scrolled by the height of the legend's reserved line, which is empty while the
+       marks are off: a scrollbar over nothing. The gap and the padding here are the 48
+       pixels that bought it back. Below a window 776 pixels tall the page still scrolls, on
+       purpose: the board keeps its size and the scrollbar moves in rather than the board
+       shrinking. */
+    --shell-gap: 0.7rem;
 }
 
 .shell {
@@ -54,7 +61,7 @@ body {
     display: flex;
     flex-direction: column;
     gap: var(--shell-gap);
-    padding: 1.5rem 0 2.5rem;
+    padding: 0.8rem 0 1.2rem;
     margin: auto;
 }
 
