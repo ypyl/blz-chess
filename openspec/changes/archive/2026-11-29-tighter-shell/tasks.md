@@ -21,5 +21,5 @@
       cannot change the shell's height.
 - [x] 1.4 `bash scripts/verify.sh`: all checks passed. 24 gate tests, 119 Core tests,
       lint clean, build clean.
-- [ ] 1.5 Commit, archive, merge, push, and watch `ci`, `deploy`, and `smoke`.
-- [ ] 1.6 Measure the live site after the deploy: 894x809 gives `scrollHeight` 809.
+- [x] 1.5 Commit, archive, merge, push, and watch `ci`, `deploy`, and `smoke`.
+- [x] 1.6 Measure the live site after the deploy: 894x809 gives `scrollHeight` 809.
