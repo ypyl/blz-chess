@@ -28,6 +28,11 @@ are in `AGENTS.md` under **Versions and changelog**.
 
 ### Changed
 
+- The page fits a laptop window again, without a scrollbar. The space above and below the
+  board is tighter, so the board, the shelves, and the status line sit on one screen where
+  the line explaining the marks used to push the page past the bottom. Nothing else changed
+  size: the board is still as wide as it was, and the page scrolls only on a window shorter
+  than about 780 pixels.
 - The two switches in the header are icons rather than words, so the level, both switches,
   and both actions still fit one row on a phone. The names are still there for a screen
   reader.
