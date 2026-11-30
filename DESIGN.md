@@ -41,6 +41,13 @@ counts files better with clean squares than with labels in the corners).
   and takes two, the level list across the first and the actions under it: a finger-sized
   list beside four finger-sized actions does not fit one row, and the control that gets
   squeezed is the one to be hit.
+- The build names itself in the bottom right corner: the release when the build is exactly a
+  release, and the release plus what came after it when the build is newer, in the muted
+  grey of the status line at the smallest size on the scale. Fixed to the corner rather than
+  a last row of the column, because a row would be a fifth reserved line on a page whose
+  height has been fought over twice. It takes no pointer event: a label that swallows a drag
+  is worse than no label. A build that cannot read a release tag says so instead of naming
+  one.
 - Selected square: inset accent ring. Legal destination: a small dark dot, or a
   ring when the destination holds a piece.
 - The computer's last move is drawn over the board as an arrow in the accent colour,

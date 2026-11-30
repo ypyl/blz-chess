@@ -58,3 +58,10 @@ be the wrong version.
 
 One `git` process per build, about ten milliseconds, and git is already required to work
 in this repository. No package, no new file in the published site, no request at runtime.
+
+## What the deploy needs
+
+The deploy workflow clones shallow by default, and a shallow clone cannot reach a tag, so
+`git describe` would answer with the commit hash alone and the deployed page would never
+name a release. That checkout is deep for this reason. The CI workflow is left shallow: it
+publishes nothing and the hash is enough there.

@@ -1,3 +1,16 @@
 @inherits LayoutComponentBase
+@using System.Reflection
 
 @Body
+
+@* The build that is on screen, for whoever has to answer "which version are you running?".
+   Read from the assembly the browser is already running, so it cannot disagree with the
+   code, and named where the page says nothing else: the corner, out of the flow, so it
+   cannot move the board. *@
+<span class="version" title="@Version">@Version</span>
+
+@code {
+    private static readonly string Version =
+        typeof(App).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+        ?? "unversioned";
+}
