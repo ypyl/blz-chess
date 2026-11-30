@@ -44,10 +44,16 @@ counts files better with clean squares than with labels in the corners).
   rem, the one measurement in the stylesheet that does not scale with the page, because a
   finger is the same size whatever the type scale comes to. 48 is Android's number and it is
   one square of the board on a phone, 49.4 on the Pixel this was measured on, so a control
-  is never smaller than a square. Below 480 pixels of window width the header gives up its
-  one row and takes two, the level list across the first and the actions under it: a
-  finger-sized list beside four finger-sized actions does not fit one row, and the control
-  that gets squeezed is the one to be hit.
+  is never smaller than a square. Two of them are at least 8 pixels apart, which is Google's
+  spacing number and in pixels for the same reason. The board is the one place that stops: a
+  square is 46.8 on a 390-pixel phone, because eight of them at 48 need 384 pixels, and a
+  chessboard's squares touch each other by definition, which is the case the guidance names
+  when it says close-together targets cannot be expanded without overlapping. On the 411
+  pixel phone this was measured on a square is 49.4. Below 480 pixels of window width the
+  header gives up its one row and takes two, the level list across the first and the actions
+  under it: a finger-sized list beside four finger-sized actions does not fit one row, and the
+  control that gets squeezed is the one to be hit. The one link in the app, on the not-found
+  page, gets the same 48-pixel box as a button, with its text centred in it.
 - The build names itself in the bottom right corner: the release when the build is exactly a
   release, and the release plus what came after it when the build is newer, in the muted
   grey of the status line at the smallest size on the scale. Fixed to the corner rather than

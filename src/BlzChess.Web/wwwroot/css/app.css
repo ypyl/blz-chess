@@ -678,6 +678,17 @@ a {
         padding-bottom: 1rem;
     }
 
+    /* Google asks for about 8 pixels between two touch targets, and at a 16-pixel root the
+       0.4rem the buttons had came to 6.4. A distance a finger needs is not a type size, so
+       these two are in pixels as well. */
+    .bar {
+        gap: 8px;
+    }
+
+    .actions {
+        gap: 8px;
+    }
+
     .level-select {
         height: 48px;
     }
@@ -685,6 +696,14 @@ a {
     .ghost {
         min-height: 48px;
         padding: 0 0.95rem;
+    }
+
+    /* The one control on the not-found page is a link: its text box is 18 pixels tall, and
+       Google asks for 48. The box grows, the text stays where it was and says what it said. */
+    .shell a {
+        display: flex;
+        align-items: center;
+        min-height: 48px;
     }
 
     .ghost.icon {
