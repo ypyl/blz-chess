@@ -32,15 +32,22 @@ counts files better with clean squares than with labels in the corners).
   "Thinking" and the result take the same room and the board never moves: the shell
   is centred vertically, and a line below the board that grew would shift the board
   above it.
-- Everything a thumb has to hit is at least 44 pixels square while the pointer is coarse:
+- A phone gets a phone's type size. The page's type scale is derived from the board's width
+  so that type and board stay in proportion on a narrow window, and on a phone it lands on
+  its floor: 12.8-pixel words inside finger-sized boxes, which read as small whatever the
+  boxes do. A coarse pointer is the one signal that says "phone", so there the root size is
+  one rem, and everything the scale sizes grows with it: the words, the glyphs, the status
+  line, the legend, the shelves. The board does not grow, because it is sized from the
+  window.
+- Everything a thumb has to hit is at least 48 pixels square while the pointer is coarse:
   the level list, the two switches, and the two words. That rule is in pixels and not in
   rem, the one measurement in the stylesheet that does not scale with the page, because a
-  finger is the same size whatever the type scale comes to. 44 is the smaller of the two
-  platform numbers, Apple's 44 points and Android's 48, and a board square is already 45
-  on the narrowest phone. Below 480 pixels of window width the header gives up its one row
-  and takes two, the level list across the first and the actions under it: a finger-sized
-  list beside four finger-sized actions does not fit one row, and the control that gets
-  squeezed is the one to be hit.
+  finger is the same size whatever the type scale comes to. 48 is Android's number and it is
+  one square of the board on a phone, 49.4 on the Pixel this was measured on, so a control
+  is never smaller than a square. Below 480 pixels of window width the header gives up its
+  one row and takes two, the level list across the first and the actions under it: a
+  finger-sized list beside four finger-sized actions does not fit one row, and the control
+  that gets squeezed is the one to be hit.
 - The build names itself in the bottom right corner: the release when the build is exactly a
   release, and the release plus what came after it when the build is newer, in the muted
   grey of the status line at the smallest size on the scale. Fixed to the corner rather than

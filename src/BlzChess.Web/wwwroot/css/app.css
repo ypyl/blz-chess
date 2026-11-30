@@ -469,34 +469,6 @@ a {
     stroke-linejoin: round;
 }
 
-/* A thumb is about 9 millimetres wide whatever the page's type scale comes to, so this
-   is the one measurement in the stylesheet in pixels: 44 is the smaller of the two
-   platform numbers, Apple's 44 points and Android's 48, and a board square is already 45
-   on the narrowest phone. Every control a thumb has to find gets that box. The rule
-   follows the pointer and not the window width, because a tablet in landscape has the
-   room and still has a finger. */
-@media (pointer: coarse) {
-    .level-select {
-        height: 44px;
-    }
-
-    .ghost {
-        min-height: 44px;
-        padding: 0 0.95rem;
-    }
-
-    .ghost.icon {
-        width: 44px;
-        height: 44px;
-        padding: 0;
-    }
-
-    .ghost.icon svg {
-        width: 1.35rem;
-        height: 1.35rem;
-    }
-}
-
 /* The piece in the air, under the pointer and out of the way of the events that
    track it. Sized and placed from the board's own measurement, so it is the same
    piece at any board size. */
@@ -683,4 +655,46 @@ a {
     pointer-events: none;
     user-select: none;
     -webkit-user-select: none;
+}
+
+/* A phone is not a small window, and treating it as one is what made the page look
+   miniature on the Pixel it was tested on: the type scale is derived from the board's
+   width, so on a phone it sits on its 0.8rem floor and the header's words came out at 12.8
+   pixels inside finger-sized boxes. A coarse pointer is the one signal that says "phone",
+   so a phone gets the full type size, and the controls grow with the words to 48 pixels,
+   which is one square of the board there and what Android's own controls use. 48 is in
+   pixels for the same reason 44 was: a finger is not a type size.
+   The gap between the rows and the bottom padding give back the height the bigger type
+   takes, so a phone that fitted its window before still fits. The block sits at the end of
+   the stylesheet on purpose: the viewport block above also sets the root size, and a later
+   rule with the same specificity would undo this one. */
+@media (pointer: coarse) {
+    html {
+        font-size: 1rem;
+    }
+
+    .shell {
+        --shell-gap: 0.55rem;
+        padding-bottom: 1rem;
+    }
+
+    .level-select {
+        height: 48px;
+    }
+
+    .ghost {
+        min-height: 48px;
+        padding: 0 0.95rem;
+    }
+
+    .ghost.icon {
+        width: 48px;
+        height: 48px;
+        padding: 0;
+    }
+
+    .ghost.icon svg {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
 }
