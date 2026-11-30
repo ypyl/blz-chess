@@ -19,7 +19,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PRODUCT = "blz-chess-";
 
 const versionInTheBuild = () => {
-  const described = execFileSync("git", ["describe", "--tags", "--always", "--dirty"], {
+  const described = execFileSync("git", ["describe", "--tags", "--always"], {
     cwd: ROOT,
     encoding: "utf8",
   }).trim();

@@ -22,9 +22,11 @@
        answer on the page. `git describe` answers with the release tag when the build is
        exactly that release, and adds the commits since it and the short hash when the
        build is later, so two builds of one release can still be told apart. A source
-       drop with no git cannot know, and says so rather than borrowing a version. -->
+       drop with no git cannot know, and says so rather than borrowing a version.
+       Without git's dirty marker: the deploy rewrites the shell's base path before
+       publishing, so every deployed build would carry it and it would say nothing. -->
   <Target Name="VersionFromGit" BeforeTargets="GetAssemblyAttributes">
-    <Exec Command="git describe --tags --always --dirty"
+    <Exec Command="git describe --tags --always"
           WorkingDirectory="$(MSBuildThisFileDirectory)"
           ConsoleToMSBuild="true"
           IgnoreExitCode="true"
