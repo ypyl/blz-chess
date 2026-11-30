@@ -32,11 +32,13 @@ are in `AGENTS.md` under **Versions and changelog**.
 
 ### Changed
 
-- The buttons and the level list are big enough to hit with a thumb. On a touch screen the
-  level list, both switches, and both actions are at least 44 pixels square, where the
-  switches used to be 32 and the list 25.6 pixels tall. On a phone the level list now takes
-  a row of its own and the actions sit under it, because a thumb-sized list and four
-  thumb-sized actions do not fit one row. The board is the size it was.
+- The buttons, the level list, and the words in them are big enough for a thumb. On a touch
+  screen the level list, both switches, and both actions are at least 48 pixels square,
+  where the switches used to be 32 and the list 25.6 pixels tall, and the page now uses a
+  phone's type size rather than the smallest one in its scale, so a label in the header is
+  16 pixels instead of 12.8. On a phone the level list takes a row of its own and the
+  actions sit under it, because a thumb-sized list and four thumb-sized actions do not fit
+  one row. The board is the size it was.
 - The page fits a laptop window again, without a scrollbar. The space above and below the
   board is tighter, so the board, the shelves, and the status line sit on one screen where
   the line explaining the marks used to push the page past the bottom. Nothing else changed
