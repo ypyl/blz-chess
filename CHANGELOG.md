@@ -7,6 +7,10 @@ are in `AGENTS.md` under **Versions and changelog**.
 
 ### Added
 
+- The page says which version of the app it is running, in the bottom right corner. It is
+  the release when you are on a release, and the release plus what came after it when the
+  build is newer, so a problem can be reported against the build it happened on. It takes no
+  clicks and does not move the board.
 - A "Marks" switch tells you how good each of your moves was: a small mark on the square
   the piece landed on, best, good, dubious, or bad, worked out against the move the engine
   would have played. It is judged at full strength whatever opponent you play, so a weak

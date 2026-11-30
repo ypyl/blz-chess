@@ -667,3 +667,20 @@ a {
         flex-wrap: wrap;
     }
 }
+
+/* The build the page came from, in the corner, for whoever has to answer "which version
+   are you running?". Fixed and out of the flow, so it cannot move the board the way a row
+   would, and unable to take a click, so it cannot swallow a drag or a tap. Muted like the
+   status line rather than bright: it is the answer to a question, not something to read
+   while playing. */
+.version {
+    position: fixed;
+    right: 0.5rem;
+    bottom: 0.4rem;
+    font-size: 0.8rem;
+    line-height: 1;
+    color: var(--muted);
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+}

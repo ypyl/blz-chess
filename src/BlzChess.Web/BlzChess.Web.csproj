@@ -18,6 +18,30 @@
     <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
   </PropertyGroup>
 
+  <!-- The page names the build it came from, so the first question support asks has an
+       answer on the page. `git describe` answers with the release tag when the build is
+       exactly that release, and adds the commits since it and the short hash when the
+       build is later, so two builds of one release can still be told apart. A source
+       drop with no git cannot know, and says so rather than borrowing a version. -->
+  <Target Name="VersionFromGit" BeforeTargets="GetAssemblyAttributes">
+    <Exec Command="git describe --tags --always --dirty"
+          WorkingDirectory="$(MSBuildThisFileDirectory)"
+          ConsoleToMSBuild="true"
+          IgnoreExitCode="true"
+          ContinueOnError="true"
+          StandardOutputImportance="low"
+          StandardErrorImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_GitDescribe" />
+    </Exec>
+    <PropertyGroup>
+      <_ProductTagPrefix>blz-chess-</_ProductTagPrefix>
+      <_VersionLabel>$([System.String]::Copy('$(_GitDescribe)').Trim())</_VersionLabel>
+      <_VersionLabel Condition="$(_VersionLabel.StartsWith('$(_ProductTagPrefix)'))">$(_VersionLabel.Substring($(_ProductTagPrefix.Length)))</_VersionLabel>
+      <_VersionLabel Condition="'$(_VersionLabel)' == ''">0.0.0-unknown</_VersionLabel>
+      <InformationalVersion>$(_VersionLabel)</InformationalVersion>
+    </PropertyGroup>
+  </Target>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.13" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.13" PrivateAssets="all" />

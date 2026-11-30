@@ -265,6 +265,15 @@ for step in Lint Build Test; do
   fi
 done
 
+# The page names the build it came from. It reads the assembly the build just produced, so
+# it runs after the build and not with the checks above: a check that cannot see its
+# subject is a guess.
+if command -v node >/dev/null 2>&1 && [[ -f scripts/version.test.mjs ]]; then
+  run "Version" "node --test scripts/version.test.mjs"
+else
+  printf '\n==> Version: node or scripts/version.test.mjs is missing, skipped\n'
+fi
+
 printf '\n'
 if [[ $status -eq 0 ]]; then
   printf 'verify: all checks passed\n'
