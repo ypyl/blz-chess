@@ -156,7 +156,9 @@ a {
     cursor: pointer;
     appearance: none;
     background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
-    background-position: calc(100% - 0.9rem) 0.85rem, calc(100% - 0.55rem) 0.85rem;
+    /* Centred rather than placed from the top: a touch screen makes this list 44 pixels
+       tall, and an arrow 13 pixels from the top of a taller box points at nothing. */
+    background-position: calc(100% - 0.9rem) center, calc(100% - 0.55rem) center;
     background-size: 0.35rem 0.35rem, 0.35rem 0.35rem;
     background-repeat: no-repeat;
 }
@@ -467,6 +469,34 @@ a {
     stroke-linejoin: round;
 }
 
+/* A thumb is about 9 millimetres wide whatever the page's type scale comes to, so this
+   is the one measurement in the stylesheet in pixels: 44 is the smaller of the two
+   platform numbers, Apple's 44 points and Android's 48, and a board square is already 45
+   on the narrowest phone. Every control a thumb has to find gets that box. The rule
+   follows the pointer and not the window width, because a tablet in landscape has the
+   room and still has a finger. */
+@media (pointer: coarse) {
+    .level-select {
+        height: 44px;
+    }
+
+    .ghost {
+        min-height: 44px;
+        padding: 0 0.95rem;
+    }
+
+    .ghost.icon {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+    }
+
+    .ghost.icon svg {
+        width: 1.35rem;
+        height: 1.35rem;
+    }
+}
+
 /* The piece in the air, under the pointer and out of the way of the events that
    track it. Sized and placed from the board's own measurement, so it is the same
    piece at any board size. */
@@ -614,5 +644,26 @@ a {
 
     .shell {
         width: min(96vw, 34rem);
+    }
+
+    /* Two rows: the level list across the first, the actions under it. One row cannot
+       hold a 44-pixel list beside four 44-pixel actions at this width, and the control
+       that gets squeezed is the one a thumb has to hit. The loading screen's placeholder
+       controls carry the same classes, so they take the same rows and the board does not
+       move when the app takes over. */
+    .bar {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.45rem;
+    }
+
+    .level-select {
+        justify-self: stretch;
+        width: 100%;
+    }
+
+    .actions {
+        justify-self: stretch;
+        justify-content: flex-end;
+        flex-wrap: wrap;
     }
 }

@@ -32,6 +32,15 @@ counts files better with clean squares than with labels in the corners).
   "Thinking" and the result take the same room and the board never moves: the shell
   is centred vertically, and a line below the board that grew would shift the board
   above it.
+- Everything a thumb has to hit is at least 44 pixels square while the pointer is coarse:
+  the level list, the two switches, and the two words. That rule is in pixels and not in
+  rem, the one measurement in the stylesheet that does not scale with the page, because a
+  finger is the same size whatever the type scale comes to. 44 is the smaller of the two
+  platform numbers, Apple's 44 points and Android's 48, and a board square is already 45
+  on the narrowest phone. Below 480 pixels of window width the header gives up its one row
+  and takes two, the level list across the first and the actions under it: a finger-sized
+  list beside four finger-sized actions does not fit one row, and the control that gets
+  squeezed is the one to be hit.
 - Selected square: inset accent ring. Legal destination: a small dark dot, or a
   ring when the destination holds a piece.
 - The computer's last move is drawn over the board as an arrow in the accent colour,
@@ -56,11 +65,10 @@ counts files better with clean squares than with labels in the corners).
   An empty shelf shows no number, so an opening board stays quiet.
 - Two switches in the header are symbols rather than words: a light bulb for hints and a
   speech bubble with a tick for the marks. A switch you hold on is a state, and a word for
-  it costs width the header does not have beside the level list on a phone. Each is square,
-  scaled with the rest of the app, never smaller than a comfortable thumb, and carries its
-  name on the button, so a screen reader still hears what the glyph means. Undo and Restart
-  stay words: they are momentary verbs, and the two that stay on when pressed are the two
-  that shrink.
+  it costs width the header does not have beside the level list on a phone. Each is square
+  and carries its name on the button, so a screen reader still hears what the glyph means;
+  the header's 44-pixel rule above decides its size. Undo and Restart stay words: they are
+  momentary verbs, and the two that stay on when pressed are the two that shrink.
 - The hints switch turns on a suggested move: the engine's best move for the player, drawn
   as a dashed, thinner, dimmer version of the same arrow, so "it played there" and "you
   could play there" cannot be confused, including for a reader who cannot separate the two
