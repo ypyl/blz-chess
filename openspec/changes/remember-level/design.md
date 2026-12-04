@@ -39,6 +39,8 @@ person it describes.
 - Storage refused (private window, site data blocked, sandboxed iframe): the shim returns
   nothing and the game starts at "Random" as it does today.
 - Storage full or read-only: the write fails silently and the choice applies to this visit.
+- The storage script missing, or the bridge to it broken: the read answers nothing and the
+  game starts at "Random"; the write does not happen and the choice applies to this visit.
 - A stale index, a value from another app on the same origin, or hand-edited text: not a
   level, so the weakest one, and the next choice overwrites it.
 - Two tabs open at different levels: the last one to change the level is the one that is

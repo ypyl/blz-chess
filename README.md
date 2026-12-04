@@ -17,10 +17,11 @@ accounts, no analysis library. If you want chess.com or lichess, use those.
 Pick an opponent, from "Random" to "Expert", and play. You are
 White. Click a piece, click its destination, and the computer answers. The game
 says when it is over: checkmate, stalemate, repetition, the fifty-move rule, or
-insufficient material. "New game" takes you back to the level list.
+insufficient material. "New game" starts a fresh game against the same opponent.
 
 The weakest level plays mostly random legal moves; the strongest plays Stockfish's
-choice at depth 16. A refresh loses the game, because nothing is stored.
+choice at depth 16. A refresh loses the game, because it is not stored anywhere. The
+level you picked is the one thing the page keeps, in your own browser.
 
 ## Status
 

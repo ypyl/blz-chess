@@ -43,4 +43,15 @@ public sealed record Level(int Index, string Name, int SkillLevel, int Depth, in
     public static Level ByIndex(int index) =>
         All.FirstOrDefault(level => level.Index == index)
         ?? throw new ArgumentOutOfRangeException(nameof(index), index, "No level with that index");
+
+    /// <summary>
+    /// The level a stored value names, or the weakest level when it names none. Storage keeps
+    /// the index, because that is the ladder's own identity and the name is a word on the
+    /// page. A value that is missing, not a number, or off the ladder means there is no choice
+    /// to come back to, which is the same thing as never having chosen.
+    /// </summary>
+    public static Level FromStored(string? stored) =>
+        int.TryParse(stored, out var index)
+            ? All.FirstOrDefault(level => level.Index == index) ?? Weakest
+            : Weakest;
 }
