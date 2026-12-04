@@ -3,6 +3,7 @@
 @using BlzChess.Web.Engine
 @inject IEngine Engine
 @inject IJSRuntime JS
+@inject LevelPreference LevelPreference
 
 <PageTitle>BlzChess</PageTitle>
 
@@ -206,47 +207,7 @@
     private bool _dragging;
     private bool _captured;
 
-    // The level is a preference about who the player wants to meet, not a fact about this
-    // game, so it is read before the flow exists and it outlives the tab. The read is awaited
-    // during initialization, which is before the first render, so the board is drawn once at
-    // the level the player left behind instead of at "Random" and then moving.
-    protected override async Task OnInitializedAsync()
-    {
-        var stored = await StoredLevelAsync();
-        _flow = new GameFlow(Engine, Level.FromStored(stored));
-    }
-
-    /// <summary>
-    /// The level the browser kept, or nothing when it has none or will not answer. A page
-    /// whose storage script did not arrive still plays, at the weakest level.
-    /// </summary>
-    private async Task<string?> StoredLevelAsync()
-    {
-        try
-        {
-            return await JS.InvokeAsync<string?>("blzPrefs.level");
-        }
-        catch (JSException)
-        {
-            return null;
-        }
-    }
-
-    /// <summary>
-    /// Keeps the level for the next visit. A write that does not happen leaves the choice in
-    /// play and nothing else, which is not a reason to fail the click that made it.
-    /// </summary>
-    private async Task RememberLevelAsync(Level level)
-    {
-        try
-        {
-            await JS.InvokeVoidAsync("blzPrefs.setLevel", level.Index);
-        }
-        catch (JSException)
-        {
-            // The preference applies to this visit, which is what a broken bridge can offer.
-        }
-    }
+    protected override void OnInitialized() => _flow = new GameFlow(Engine, LevelPreference.Opening);
 
     private string HeaderActionLabel => _flow.Stage == GameStage.Finished ? "New game" : "Restart";
 
@@ -288,7 +249,7 @@
         if (int.TryParse(args.Value?.ToString(), out var index) && _flow.ChangeLevel(Level.ByIndex(index)))
         {
             _error = null;
-            await RememberLevelAsync(_flow.Level);
+            await LevelPreference.RememberAsync(_flow.Level);
         }
     }
 

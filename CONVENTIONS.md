@@ -23,6 +23,18 @@ No logging in `BlzChess.Core`: no console, no `ILogger`, no I/O. The web app log
 to the browser console through `ILogger`, and never logs a position, a move list,
 or anything else it would be embarrassing to see in a screen share.
 
+## What the page knows before it draws
+
+A page reads everything it draws from before it renders, at startup, and builds its
+own state synchronously. A component that awaits in initialization renders once
+with nothing in it, and on the deployed site that is an unhandled error over a
+working board, not a placeholder.
+
+`dotnet run` cannot show that failure: there the interop answer arrives in the same
+tick, the wait ends before the component asks, and the broken render never happens.
+So a change to what the page reads before its first render is opened as a published
+build before it merges.
+
 ## Testing
 
 xUnit, one test class per type under test, named `<Type>Tests`, in a project named
