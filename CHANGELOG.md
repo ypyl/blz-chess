@@ -32,6 +32,10 @@ are in `AGENTS.md` under **Versions and changelog**.
 
 ### Changed
 
+- The app remembers the level you picked and opens the next game there, so a reload, a
+  fresh tab, and a visit tomorrow all start against the same opponent instead of back at
+  the weakest one. Nothing else is remembered: the game in progress is still gone when you
+  reload, and the choice is kept in your own browser, never sent anywhere.
 - The buttons, the level list, and the words in them are big enough for a thumb. On a touch
   screen the level list, both switches, and both actions are at least 48 pixels square,
   where the switches used to be 32 and the list 25.6 pixels tall, and the page now uses a

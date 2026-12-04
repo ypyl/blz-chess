@@ -39,6 +39,17 @@ else
 '
 fi
 
+# The level the player chose is the one thing the page keeps between visits. It lives in
+# browser storage, behind a shim whose failure mode is a page that will not start, so the
+# shim is tested in a sandbox rather than trusted.
+if command -v node >/dev/null 2>&1 && [[ -f scripts/prefs.test.mjs ]]; then
+  run "Remembered level" "node --test scripts/prefs.test.mjs"
+else
+  printf '
+==> Remembered level: node or scripts/prefs.test.mjs is missing, skipped
+'
+fi
+
 # --- project checks --------------------------------------------------------
 
 # Installability, as a browser sees it: a manifest with the fields and icon sizes an

@@ -43,12 +43,25 @@ public class GameFlowTests
         await first.PlayEngineMoveAsync();
         Assert.NotEmpty(first.Session.Game.Moves);
 
-        var afterRefresh = new GameFlow(new FakeEngine("e7e5"));
+        var afterRefresh = new GameFlow(new FakeEngine("e7e5"), Level.FromStored("4"));
 
         Assert.Equal(GameStage.Playing, afterRefresh.Stage);
-        Assert.Equal("Random", afterRefresh.Level.Name);
+        Assert.Equal("Casual", afterRefresh.Level.Name);
         Assert.Empty(afterRefresh.Session.Game.Moves);
         Assert.Equal(Fen.StartingPosition, afterRefresh.Session.Game.Fen);
+    }
+
+    [Fact(DisplayName = "A reload starts at the level last chosen")]
+    public void AReloadStartsAtTheLevelLastChosen()
+    {
+        // What the page does on load: read the number the browser kept, and start there.
+        var flow = new GameFlow(new FakeEngine("e7e5"), Level.FromStored("4"));
+
+        Assert.Equal(GameStage.Playing, flow.Stage);
+        Assert.Equal("Casual", flow.Level.Name);
+        Assert.Equal(Fen.StartingPosition, flow.Session.Game.Fen);
+        Assert.Equal(Color.White, flow.Session.Game.Position.SideToMove);
+        Assert.Empty(flow.Session.Game.Moves);
     }
 
     [Fact(DisplayName = "Restarting starts the same level again")]

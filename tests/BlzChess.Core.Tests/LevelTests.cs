@@ -62,4 +62,27 @@ public class LevelTests
 
         Assert.Equal("e7e5", reply?.ToUci());
     }
+
+    [Theory]
+    [InlineData("1", "Random")]
+    [InlineData("4", "Casual")]
+    [InlineData("6", "Expert")]
+    public void AStoredLevelIndexComesBackAsThatLevel(string stored, string expected)
+    {
+        Assert.Equal(expected, Level.FromStored(stored).Name);
+    }
+
+    [Theory(DisplayName = "A level that cannot be read is not used")]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("casual")]
+    [InlineData("0")]
+    [InlineData("-1")]
+    [InlineData("99")]
+    [InlineData("4.5")]
+    public void ALevelThatCannotBeReadIsNotUsed(string? stored)
+    {
+        Assert.Equal("Random", Level.FromStored(stored).Name);
+    }
 }

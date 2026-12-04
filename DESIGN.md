@@ -20,8 +20,9 @@ counts files better with clean squares than with labels in the corners).
 - Squares meet with no separator: the two colours are the only division, as on a
   real board. Every cell is the same square whatever stands in it, which is a
   property of the grid, not of the pieces.
-- There is no screen between loading and playing: the page opens on a board at the
-  weakest level, and the level is a list in the header from the first move.
+- There is no screen between loading and playing: the page opens on a board, and the
+  level is a list in the header from the first move. Which level that is belongs to the
+  game's behavior, not to this page's shape.
 - The header's actions follow the state: "Undo" and "Restart" while a game runs
   (undo is inert at the opening, when there is nothing to take back) and "New game"
   alone once it is over. The pair sits in one slot, so the header has one shape.
