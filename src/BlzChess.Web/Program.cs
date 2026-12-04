@@ -12,5 +12,13 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 // One engine for the tab: the worker survives a new game, so switching levels does
 // not download the wasm again.
 builder.Services.AddSingleton<IEngine, StockfishEngine>();
+builder.Services.AddSingleton<LevelPreference>();
 
-await builder.Build().RunAsync();
+var host = builder.Build();
+
+// The level is read before the page exists, so the first render of the board is already at
+// the opponent the player chose. Waiting for it during the page's own initialization would
+// draw the component once without a game, which is an error, not a placeholder.
+await host.Services.GetRequiredService<LevelPreference>().LoadAsync();
+
+await host.RunAsync();

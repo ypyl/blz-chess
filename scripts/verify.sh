@@ -50,6 +50,18 @@ else
 '
 fi
 
+# The page draws a game on its first render, so the value it draws from has to exist before
+# the component is built. An initialization that waits renders once without a game, which is
+# an unhandled error on the deployed site rather than a placeholder, and `dotnet run` cannot
+# show it: there the interop answer arrives in the same tick.
+if command -v node >/dev/null 2>&1 && [[ -f scripts/boot.test.mjs ]]; then
+  run "Page boot" "node --test scripts/boot.test.mjs"
+else
+  printf '
+==> Page boot: node or scripts/boot.test.mjs is missing, skipped
+'
+fi
+
 # --- project checks --------------------------------------------------------
 
 # Installability, as a browser sees it: a manifest with the fields and icon sizes an

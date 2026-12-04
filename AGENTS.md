@@ -591,7 +591,11 @@ A revert or an incident escalates its category permanently. Add the category
 here, with the date and the reason, in the same change that fixes it. Adding an
 escalation does not change the routing rules, so it does not need the human.
 
-- None yet.
+- **Page boot path.** 2026-12-04: the page waited in initialization for the level kept in
+  browser storage, and the published build drew it once without a game, so GitHub Pages
+  showed an unhandled error over a working board. `dotnet run` never showed it, because
+  interop answered in the same tick there. A change to what the page reads before its first
+  render is verified against a published build, not only against `dotnet run`.
 
 ## Project facts
 
