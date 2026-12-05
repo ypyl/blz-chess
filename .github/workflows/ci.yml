@@ -3,6 +3,9 @@ name: ci
 on:
   push:
   pull_request:
+  # The CI block in AGENTS.md starts a run with `gh workflow run ci.yml`. Without this,
+  # that command answers 422 and only a push starts the workflow.
+  workflow_dispatch:
 
 permissions:
   contents: read
