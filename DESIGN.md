@@ -84,6 +84,14 @@ counts files better with clean squares than with labels in the corners).
   than positioned: the number a player wants is "who is ahead", and the pieces to work it
   out are already on the shelf. A pawn counts 1, knight and bishop 3, rook 5, queen 9.
   An empty shelf shows no number, so an opening board stays quiet.
+  A taken piece that a pawn had become carries a small triangle in its corner, in the page's
+  ink: a captured second queen is otherwise the same picture as the queen still on the board,
+  which is how a player read the shelf as "my queen is gone". The mark sits in the corner
+  rather than on the piece, so it cannot pass for the artwork, and it is a triangle and not a
+  disc because a disc is the language of the move marks on the board. The shelf has room for
+  a corner, not for a word; the words are in the shelf's spoken description, which says
+  "promoted". A promoted piece still in play gets no mark: the board already shows it, and a
+  second mark on a square would compete with the verdict mark there.
 - Two switches in the header are symbols rather than words: a light bulb for hints and a
   speech bubble with a tick for the marks. A switch you hold on is a state, and a word for
   it costs width the header does not have beside the level list on a phone. Each is square

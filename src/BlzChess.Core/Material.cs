@@ -24,6 +24,6 @@ public static class Material
     public static int Taken(Game game, Color color)
     {
         ArgumentNullException.ThrowIfNull(game);
-        return game.Captured.Where(piece => piece.Color == color).Sum(piece => ValueOf(piece.Type));
+        return game.Captured.Where(taken => taken.Piece.Color == color).Sum(taken => ValueOf(taken.Piece.Type));
     }
 }
