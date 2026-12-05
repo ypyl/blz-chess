@@ -10,6 +10,7 @@ the old one Superseded.
 | ADR | Title | Status |
 |---|---|---|
 | [0001](0001-blazor-wasm-on-github-pages.md) | Blazor WebAssembly and Stockfish, statically hosted on GitHub Pages | Accepted |
+| [0002](0002-help-by-taking-back.md) | Help by giving the move back, not by playing worse | Accepted |
 
 ## Adding a decision
 
