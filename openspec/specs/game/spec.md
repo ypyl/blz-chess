@@ -188,9 +188,10 @@ be exactly what they were before the taken-back move was made.
 
 The page SHALL show, for each side, the pieces that side has taken from the board, and
 SHALL show each of them once. A piece SHALL leave that list when the move that took it is
-taken back, and SHALL be shown as the piece it was when it was taken. The pieces one side
-has taken SHALL be shown nearest that side, so that a glance at the board says who has
-taken more.
+taken back, and SHALL be shown as the piece it was when it was taken. A taken piece that a
+pawn had become SHALL be marked as promoted, so that a queen in the list is not read as the
+queen still on the board. The pieces one side has taken SHALL be shown nearest that side, so
+that a glance at the board says who has taken more.
 
 The page SHALL also show the total value of the pieces it shows for each side, counting a
 pawn as 1, a knight and a bishop as 3, a rook as 5, and a queen as 9. A side that has
@@ -223,6 +224,11 @@ or after a piece is taken, and the same SHALL hold while the app is still loadin
 
 - **WHEN** a pawn that had become a queen is later taken
 - **THEN** the queen is shown as taken, not a pawn
+
+#### Scenario: a taken piece that was promoted is marked as promoted
+
+- **WHEN** a pawn that had become a queen is later taken
+- **THEN** that queen carries the promoted mark, and a piece that was never a pawn carries none
 
 #### Scenario: each side shows the value of what it has taken
 
