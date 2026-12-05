@@ -17,8 +17,10 @@ public class SuggestionTests
     [Fact(DisplayName = "No suggested move is shown until the switch is on")]
     public void NoSuggestedMoveIsShownUntilTheSwitchIsOn()
     {
+        // A level that offers no help: the switch is off until the player asks, and the
+        // page has asked the engine for nothing on its own.
         var engine = new FakeEngine("g1f3");
-        var flow = new GameFlow(engine);
+        var flow = new GameFlow(engine, Level.All[1]);
 
         Assert.False(flow.Hints);
         Assert.Null(flow.Suggestion);
@@ -33,6 +35,9 @@ public class SuggestionTests
         var engine = new FakeEngine("g1f3");
         var flow = new GameFlow(engine, Level.Weakest);
 
+        // Hints open on at this level, so turning them on is turning them off and on
+        // again. The question, and the strength it is asked at, is the same either way.
+        await flow.ToggleHintsAsync();
         await flow.ToggleHintsAsync();
 
         Assert.True(flow.Hints);
@@ -46,7 +51,7 @@ public class SuggestionTests
     [Fact(DisplayName = "The suggested move is one the player may play")]
     public async Task TheSuggestedMoveIsOneThePlayerMayPlay()
     {
-        var flow = new GameFlow(new FakeEngine("g1f3"));
+        var flow = new GameFlow(new FakeEngine("g1f3"), Level.All[1]);
 
         await flow.ToggleHintsAsync();
 
@@ -60,7 +65,7 @@ public class SuggestionTests
     public async Task ASuggestionTheRulesDoNotAllowIsNotShown()
     {
         // An engine that answers with something illegal, which the page must never draw.
-        var flow = new GameFlow(new FakeEngine("e2e5"));
+        var flow = new GameFlow(new FakeEngine("e2e5"), Level.All[1]);
 
         await flow.ToggleHintsAsync();
 
@@ -70,7 +75,7 @@ public class SuggestionTests
     [Fact(DisplayName = "Switching hints off hides the suggested move")]
     public async Task SwitchingHintsOffHidesTheSuggestedMove()
     {
-        var flow = new GameFlow(new FakeEngine("g1f3"));
+        var flow = new GameFlow(new FakeEngine("g1f3"), Level.All[1]);
         await flow.ToggleHintsAsync();
         Assert.NotNull(flow.Suggestion);
 

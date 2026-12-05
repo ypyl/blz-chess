@@ -9,9 +9,9 @@ public class LevelTests
     {
         Assert.Equal(6, Level.All.Count);
         Assert.Equal(
-            ["Random", "Learner", "Beginner", "Casual", "Club", "Expert"],
+            ["First game", "Learner", "Beginner", "Casual", "Club", "Expert"],
             Level.All.Select(level => level.Name));
-        Assert.Equal("Random", Level.Weakest.Name);
+        Assert.Equal("First game", Level.Weakest.Name);
         Assert.Equal("Expert", Level.Strongest.Name);
     }
 
@@ -63,8 +63,11 @@ public class LevelTests
         Assert.Equal("e7e5", reply?.ToUci());
     }
 
+    [Fact(DisplayName = "The first game offers no switch for the marks")]
+    public void TheFirstGameOffersNoSwitchForTheMarks() => Assert.False(Level.Weakest.OffersMarks);
+
     [Theory]
-    [InlineData("1", "Random")]
+    [InlineData("1", "First game")]
     [InlineData("4", "Casual")]
     [InlineData("6", "Expert")]
     public void AStoredLevelIndexComesBackAsThatLevel(string stored, string expected)
@@ -83,6 +86,6 @@ public class LevelTests
     [InlineData("4.5")]
     public void ALevelThatCannotBeReadIsNotUsed(string? stored)
     {
-        Assert.Equal("Random", Level.FromStored(stored).Name);
+        Assert.Equal("First game", Level.FromStored(stored).Name);
     }
 }

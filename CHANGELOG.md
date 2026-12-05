@@ -5,6 +5,15 @@ are in `AGENTS.md` under **Versions and changelog**.
 
 ## Unreleased
 
+### Changed
+
+- The weakest opponent is called "First game" and it helps instead of testing. The
+  suggested move is on from the first move, the switch that marks your moves is not
+  offered, and when the computer takes a knight or more the line under the board says
+  what went and the take-back lights up. Its strength has not changed, and the other
+  five levels behave as they did. A visitor who has never picked a level now opens
+  there.
+
 ### Added
 
 - The page says which version of the app it is running, in the bottom right corner. It is

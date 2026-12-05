@@ -10,7 +10,7 @@ public class GameFlowTests
         var flow = new GameFlow(new FakeEngine("e7e5"));
 
         Assert.Equal(GameStage.Playing, flow.Stage);
-        Assert.Equal("Random", flow.Level.Name);
+        Assert.Equal("First game", flow.Level.Name);
         Assert.Equal(Fen.StartingPosition, flow.Session.Game.Fen);
         Assert.Equal(Color.White, flow.Session.Game.Position.SideToMove);
         Assert.Empty(flow.Session.Game.Moves);
@@ -168,7 +168,7 @@ public class GameFlowTests
         flow.NewGame();
 
         Assert.Equal(GameStage.Playing, flow.Stage);
-        Assert.Equal("Random", flow.Level.Name);
+        Assert.Equal("First game", flow.Level.Name);
         Assert.False(flow.Result.IsOver);
     }
 
@@ -324,5 +324,107 @@ public class GameFlowTests
         }
 
         Assert.Equal(ResultKind.Checkmate, flow.Session.Result.Kind);
+    }
+
+    // The offer hangs on the level's help, not on its random bypass, and a scripted engine
+    // is the point of these tests: the level is the same one with nothing left to chance.
+    private static Level FirstGameByScript => Level.Weakest with { RandomChance = 0 };
+
+    /// <summary>Nf3 Nc6 Ne5, with the knight on e5 for the computer to take.</summary>
+    private static async Task<GameFlow> HangingAKnightAsync(Level level)
+    {
+        var flow = new GameFlow(new ScriptedEngine("b8c6", "c6e5"), level);
+        if (flow.Hints)
+        {
+            // Hints start on at a level that helps, and the script is for the opponent.
+            await flow.ToggleHintsAsync();
+        }
+
+        Assert.True(flow.TryPlayerMove(new Move(Squares.Index(6, 0), Squares.Index(5, 2)), out _));
+        Assert.NotNull(await flow.PlayEngineMoveAsync());
+        Assert.True(flow.TryPlayerMove(new Move(Squares.Index(5, 2), Squares.Index(4, 4)), out _));
+        return flow;
+    }
+
+    [Fact(DisplayName = "The suggested move is on when the page loads in the first game")]
+    public void TheSuggestedMoveIsOnWhenThePageLoadsInTheFirstGame()
+    {
+        var flow = new GameFlow(new FakeEngine("e7e5"), Level.Weakest);
+
+        Assert.True(flow.Hints);
+        Assert.True(flow.Level.HintsOnLoad);
+    }
+
+    [Fact(DisplayName = "Choosing the first game takes the mark away")]
+    public void ChoosingTheFirstGameTakesTheMarkAway()
+    {
+        var flow = new GameFlow(new FakeEngine("e7e5"), Level.All[3]);
+        flow.ToggleMarks();
+        Assert.True(flow.Marks);
+
+        Assert.True(flow.ChangeLevel(Level.Weakest));
+
+        Assert.False(flow.Marks);
+        Assert.Null(flow.Verdict);
+        Assert.False(flow.Level.OffersMarks);
+    }
+
+    [Fact(DisplayName = "The first game offers the move back after a real piece is taken")]
+    public async Task TheFirstGameOffersTheMoveBackAfterARealPieceIsTaken()
+    {
+        var flow = await HangingAKnightAsync(FirstGameByScript);
+
+        Assert.NotNull(await flow.PlayEngineMoveAsync());
+
+        Assert.Equal(new Piece(Color.White, PieceType.Knight), flow.LostPiece);
+    }
+
+    [Fact(DisplayName = "A taken pawn does not offer the move back")]
+    public async Task ATakenPawnDoesNotOfferTheMoveBack()
+    {
+        var flow = new GameFlow(new ScriptedEngine("d7d5", "d8d5"), FirstGameByScript);
+        await flow.ToggleHintsAsync();
+        Assert.True(flow.TryPlayerMove(new Move(Squares.Index(4, 1), Squares.Index(4, 3)), out _));
+        Assert.NotNull(await flow.PlayEngineMoveAsync());
+        Assert.True(flow.TryPlayerMove(new Move(Squares.Index(4, 3), Squares.Index(3, 4)), out _));
+        Assert.NotNull(await flow.PlayEngineMoveAsync());
+
+        Assert.Null(flow.LostPiece);
+    }
+
+    [Fact(DisplayName = "Another level does not make the offer")]
+    public async Task AnotherLevelDoesNotMakeTheOffer()
+    {
+        var flow = await HangingAKnightAsync(Level.All[3] with { RandomChance = 0 });
+
+        Assert.NotNull(await flow.PlayEngineMoveAsync());
+
+        Assert.Null(flow.LostPiece);
+    }
+
+    [Fact(DisplayName = "The offer goes when the move is taken back")]
+    public async Task TheOfferGoesWhenTheMoveIsTakenBack()
+    {
+        var flow = await HangingAKnightAsync(FirstGameByScript);
+        Assert.NotNull(await flow.PlayEngineMoveAsync());
+        Assert.NotNull(flow.LostPiece);
+
+        Assert.True(flow.UndoLastMove());
+
+        Assert.Null(flow.LostPiece);
+        Assert.Equal(new Piece(Color.White, PieceType.Knight), flow.Session.Game.Position[Squares.Index(5, 2)]);
+        Assert.Equal(Color.White, flow.Session.Game.Position.SideToMove);
+    }
+
+    [Fact(DisplayName = "The offer goes when the player plays on")]
+    public async Task TheOfferGoesWhenThePlayerPlaysOn()
+    {
+        var flow = await HangingAKnightAsync(FirstGameByScript);
+        Assert.NotNull(await flow.PlayEngineMoveAsync());
+        Assert.NotNull(flow.LostPiece);
+
+        Assert.True(flow.TryPlayerMove(new Move(Squares.Index(3, 1), Squares.Index(3, 3)), out _));
+
+        Assert.Null(flow.LostPiece);
     }
 }

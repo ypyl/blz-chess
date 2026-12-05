@@ -110,8 +110,9 @@ public class MarkTests
         var engine = new RateEngine(BlackUp, Replies);
         var flow = await OpeningWithMarksAsync(engine);
 
-        // The opponent is the weakest level; the judging is not.
-        flow.ChangeLevel(Level.Weakest);
+        // The opponent is weak; the judging is not. Not the weakest level, because that
+        // one offers no marks at all: a beginner is not graded here.
+        flow.ChangeLevel(Level.All[1]);
         await PlayAsync(flow, "c2c3");
 
         Assert.Equal(MoveQuality.Bad, flow.Verdict?.Quality);

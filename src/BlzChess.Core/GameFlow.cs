@@ -26,6 +26,10 @@ public sealed class GameFlow
         _engine = engine ?? throw new ArgumentNullException(nameof(engine));
         _seed = seedFactory ?? (() => Environment.TickCount);
         Start(openingLevel);
+
+        // The switch is the player's from the moment the page opens. A restart or a new
+        // game leaves it where the player put it, so it is set here and not in Start.
+        Hints = openingLevel.HintsOnLoad;
     }
 
     private int _suggestionToken;
@@ -71,6 +75,13 @@ public sealed class GameFlow
     /// </summary>
     public Move? Suggestion { get; private set; }
 
+    /// <summary>
+    /// The piece the computer took on its last move, when the page should offer the move
+    /// back because of it. Nothing at a level that does not offer the move back, and
+    /// nothing for a pawn: an offer after every exchange would mean nothing.
+    /// </summary>
+    public Piece? LostPiece { get; private set; }
+
     public GameSession Session { get; private set; } = default!;
 
     public Level Level => Session.Level;
@@ -98,6 +109,9 @@ public sealed class GameFlow
         _markToken++;
         Verdict = null;
 
+        // The offer was about the exchange that the player has just answered.
+        LostPiece = null;
+
         // The suggestion was about the position before this move.
         DropSuggestion();
         UpdateStage();
@@ -111,8 +125,10 @@ public sealed class GameFlow
             return null;
         }
 
+        var captured = Session.Game.Captured.Count;
         var move = await Session.PlayEngineMoveAsync(cancellationToken).ConfigureAwait(false);
         UpdateStage();
+        LostPiece = LostPieceAfter(captured);
 
         // The position the suggestion described is gone with the move; ask about the new
         // one so the arrow the player sees belongs to the board they are looking at.
@@ -258,6 +274,17 @@ public sealed class GameFlow
     {
         ArgumentNullException.ThrowIfNull(level);
         Session.ChangeLevel(level);
+
+        // A switch that marks moves cannot stay offered at a level that offers no marks,
+        // and a mark left on the board with no switch to take it away is a mark the player
+        // cannot get rid of. The hint switch is left alone: it is the player's, and the
+        // level says nothing about it once the game has started.
+        if (!level.OffersMarks && Marks)
+        {
+            Marks = false;
+            DropMark();
+        }
+
         return true;
     }
 
@@ -274,6 +301,7 @@ public sealed class GameFlow
 
         DropSuggestion();
         DropMark();
+        LostPiece = null;
         return true;
     }
 
@@ -367,7 +395,26 @@ public sealed class GameFlow
         ArgumentNullException.ThrowIfNull(level);
         Session = new GameSession(level, _engine, _seed());
         Stage = GameStage.Playing;
+        LostPiece = null;
         DropSuggestion();
+    }
+
+    /// <summary>
+    /// The piece to offer back after the computer's move, or nothing. Read from what the
+    /// game recorded taking, so the offer and the shelf cannot disagree, and never from a
+    /// search, so it cannot arrive late.
+    /// </summary>
+    private Piece? LostPieceAfter(int capturedBefore)
+    {
+        if (!Level.OffersTakeBack
+            || Stage != GameStage.Playing
+            || Session.Game.Captured.Count == capturedBefore)
+        {
+            return null;
+        }
+
+        var lost = Session.Game.Captured[^1].Piece;
+        return Material.ValueOf(lost.Type) > Material.ValueOf(PieceType.Pawn) ? lost : null;
     }
 
     private void UpdateStage()

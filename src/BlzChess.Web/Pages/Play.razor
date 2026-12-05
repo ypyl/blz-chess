@@ -23,7 +23,7 @@
             @if (_flow.Stage == GameStage.Playing)
             {
                 <button type="button"
-                        class="ghost"
+                        class="ghost @(_flow.LostPiece is not null ? "on" : null)"
                         disabled="@(_flow.Session.Game.Moves.Count == 0)"
                         @onclick="UndoLastMove">
                     Undo
@@ -44,7 +44,9 @@
                     <rect x="9.6" y="20.2" width="4.8" height="1.4" rx=".7" />
                 </svg>
             </button>
-            @if (_flow.Stage == GameStage.Playing)
+            @* Not offered at a level that helps: a switch that grades a beginner's moves is
+               the one thing that level exists to keep off the page. *@
+            @if (MarksOffered)
             {
                 <button type="button"
                         class="ghost icon @(_flow.Marks ? "on" : null)"
@@ -215,7 +217,36 @@
 
     protected override void OnInitialized() => _flow = new GameFlow(Engine, LevelPreference.Opening);
 
+    /// <summary>
+    /// The arrow is engine work, not something the page draws from storage, so it is asked
+    /// for once after the board is on the screen. At a level that helps, hints are already
+    /// on when the page opens, and a switch that is on with no arrow would be a lie.
+    /// </summary>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || !_flow.Hints)
+        {
+            return;
+        }
+
+        try
+        {
+            await _flow.SuggestAsync();
+        }
+        catch (Exception)
+        {
+            // An engine that cannot answer leaves the switch on with no arrow, which is
+            // a game the player can still play. The next move asks again; a board behind
+            // an error page is the one outcome worth avoiding.
+        }
+
+        StateHasChanged();
+    }
+
     private string HeaderActionLabel => _flow.Stage == GameStage.Finished ? "New game" : "Restart";
+
+    /// <summary>The marks switch is offered while a game runs, and only where the level marks moves.</summary>
+    private bool MarksOffered => _flow.Stage == GameStage.Playing && _flow.Level.OffersMarks;
 
     private string SuggestionText => _flow.Suggestion is { } move
         ? $"Suggested move: {Squares.Name(move.From)} to {Squares.Name(move.To)}."
@@ -243,7 +274,9 @@
 
     private string Status => _flow.Result.IsOver
         ? _flow.Result.Describe(Color.White)
-        : _thinking ? "Thinking…" : "Your move.";
+        : _thinking ? "Thinking…"
+        : _flow.LostPiece is { } lost ? $"{lost.Type} taken. Undo?"
+        : "Your move.";
 
     /// <summary>
     /// Changes the opponent without touching the game, and remembers the choice so the next

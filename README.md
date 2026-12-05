@@ -14,12 +14,13 @@ accounts, no analysis library. If you want chess.com or lichess, use those.
 
 ## How a game goes
 
-Pick an opponent, from "Random" to "Expert", and play. You are
+Pick an opponent, from "First game" to "Expert", and play. You are
 White. Click a piece, click its destination, and the computer answers. The game
 says when it is over: checkmate, stalemate, repetition, the fifty-move rule, or
 insufficient material. "New game" starts a fresh game against the same opponent.
 
-The weakest level plays mostly random legal moves; the strongest plays Stockfish's
+The weakest level plays mostly random legal moves and helps: it opens with a suggested
+move on and offers your move back when it takes a piece. The strongest plays Stockfish's
 choice at depth 16. A refresh loses the game, because it is not stored anywhere. The
 level you picked is the one thing the page keeps, in your own browser.
 
