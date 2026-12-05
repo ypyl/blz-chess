@@ -66,9 +66,12 @@
        line is reserved whether or not it holds a piece: the shell is centred
        vertically, so a row that appeared would push the board up. *@
     <div class="tray" aria-label="@TakenByComputer">
-        @foreach (var piece in Taken(Color.White))
+        @foreach (var taken in Taken(Color.White))
         {
-            <img src="@PiecePath(piece)" alt="" aria-hidden="true" draggable="false" />
+            <span class="taken @(taken.Promoted ? "promoted" : null)"
+                  title="@(taken.Promoted ? "Promoted: this piece began as a pawn" : null)">
+                <img src="@PiecePath(taken.Piece)" alt="" aria-hidden="true" draggable="false" />
+            </span>
         }
         @if (Material.Taken(Game, Color.White) is > 0 and var whiteTaken)
         {
@@ -147,9 +150,12 @@
 
     @* The player's tray, below the board and nearest the player's own pieces. *@
     <div class="tray" aria-label="@TakenByPlayer">
-        @foreach (var piece in Taken(Color.Black))
+        @foreach (var taken in Taken(Color.Black))
         {
-            <img src="@PiecePath(piece)" alt="" aria-hidden="true" draggable="false" />
+            <span class="taken @(taken.Promoted ? "promoted" : null)"
+                  title="@(taken.Promoted ? "Promoted: this piece began as a pawn" : null)">
+                <img src="@PiecePath(taken.Piece)" alt="" aria-hidden="true" draggable="false" />
+            </span>
         }
         @if (Material.Taken(Game, Color.Black) is > 0 and var blackTaken)
         {
@@ -304,9 +310,11 @@
     /// The pieces of <paramref name="color"/> that are off the board, in the order of
     /// value, so the same row means the same thing game after game.
     /// </summary>
-    private IEnumerable<Piece> Taken(Color color) =>
+    private IEnumerable<CapturedPiece> Taken(Color color) =>
         _flow.Session is { } session
-            ? session.Game.Captured.Where(piece => piece.Color == color).OrderBy(piece => (int)piece.Type)
+            ? session.Game.Captured
+                .Where(taken => taken.Piece.Color == color)
+                .OrderBy(taken => (int)taken.Piece.Type)
             : [];
 
     private string TakenByComputer => DescribeTray(Color.White, "The computer has taken");
@@ -323,7 +331,9 @@
             return lead + ": nothing yet";
         }
 
-        var names = string.Join(", ", pieces.Select(piece => PieceAlt(piece)));
+        var names = string.Join(", ", pieces.Select(taken => taken.Promoted
+            ? $"a promoted {PieceAlt(taken.Piece)}"
+            : PieceAlt(taken.Piece)));
         return $"{lead}: {names}, worth {Material.Taken(Game, color)}.";
     }
 

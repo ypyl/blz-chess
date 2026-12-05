@@ -39,7 +39,14 @@ public readonly record struct GameResult(ResultKind Kind, Color? Winner)
 public sealed class Game
 {
     private readonly List<Move> _moves = [];
-    private readonly List<Piece> _captured = [];
+    private readonly List<CapturedPiece> _captured = [];
+
+    /// <summary>
+    /// The squares holding a piece a pawn had become. The board cannot answer "was this
+    /// queen a pawn", so the game carries the answer with the moves: it is set on a
+    /// promotion, travels with the piece, and is gone when the piece is taken.
+    /// </summary>
+    private readonly HashSet<int> _promoted = [];
     private readonly List<string> _positionKeys = [];
     private readonly Position _initialPosition;
 
@@ -61,11 +68,11 @@ public sealed class Game
     public IReadOnlyList<Move> Moves => _moves;
 
     /// <summary>
-    /// The pieces taken off the board, in the order they were taken. Recorded as each move
-    /// is applied, so the replay behind a take-back rebuilds it with the moves instead of
-    /// a second rule that could drift from them.
+    /// The pieces taken off the board, in the order they were taken, each with whether a
+    /// pawn had become it. Recorded as each move is applied, so the replay behind a take-back
+    /// rebuilds it with the moves instead of a second rule that could drift from them.
     /// </summary>
-    public IReadOnlyList<Piece> Captured => _captured;
+    public IReadOnlyList<CapturedPiece> Captured => _captured;
 
     public GameResult Result => ComputeResult();
 
@@ -104,10 +111,25 @@ public sealed class Game
     /// </summary>
     private void Apply(Move move)
     {
-        // Read before the move, because the move is what empties the square.
+        // Read before the move, because the move is what empties the square. A promoted
+        // piece taken here is the one case the shelf has to say more than a piece's name. A
+        // pawn taken in passing stands on another square and is always a pawn, so the flag
+        // only ever comes from the destination square.
+        var promotedTaken = _promoted.Remove(move.To);
         if (TakenBy(Position, move) is { } taken)
         {
-            _captured.Add(taken);
+            _captured.Add(new CapturedPiece(taken, promotedTaken));
+        }
+
+        // The fact travels with the piece when it moves, and is set when it arrives.
+        if (_promoted.Remove(move.From))
+        {
+            _promoted.Add(move.To);
+        }
+
+        if (move.Promotion is not null)
+        {
+            _promoted.Add(move.To);
         }
 
         Position = Position.ApplyUnchecked(move);
@@ -157,6 +179,7 @@ public sealed class Game
         _positionKeys.Clear();
         _positionKeys.Add(Position.PlacementKey());
         _captured.Clear();
+        _promoted.Clear();
         foreach (var move in _moves)
         {
             Apply(move);

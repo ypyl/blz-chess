@@ -32,6 +32,9 @@ are in `AGENTS.md` under **Versions and changelog**.
 
 ### Changed
 
+- A piece in the shelf that you had promoted is marked with a small triangle in its corner.
+  A captured second queen used to look exactly like the queen still on the board, so the
+  shelf read as "my queen is gone". Its value and its place in the row are unchanged.
 - The app remembers the level you picked and opens the next game there, so a reload, a
   fresh tab, and a visit tomorrow all start against the same opponent instead of back at
   the weakest one. Nothing else is remembered: the game in progress is still gone when you
