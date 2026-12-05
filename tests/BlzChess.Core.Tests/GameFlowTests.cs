@@ -427,4 +427,87 @@ public class GameFlowTests
 
         Assert.Null(flow.LostPiece);
     }
+
+    private static int KnightIsSelected => Squares.Index(6, 0);
+
+    private static int NotAnL => Squares.Index(0, 4);
+
+    [Fact(DisplayName = "The sentence changes nothing in the game")]
+    public void TheSentenceChangesNothingInTheGame()
+    {
+        var flow = new GameFlow(new FakeEngine("e7e5"), Level.All[3]);
+        flow.ToggleMarks();
+        var fen = flow.Session.Game.Fen;
+        var moves = flow.Session.Game.Moves.Count;
+        var level = flow.Level;
+        var result = flow.Result.Kind;
+        var marks = flow.Marks;
+        var hints = flow.Hints;
+
+        var said = flow.ExplainTap(KnightIsSelected, NotAnL);
+
+        Assert.Equal("Your knight cannot go there.", said);
+        Assert.Equal(fen, flow.Session.Game.Fen);
+        Assert.Equal(moves, flow.Session.Game.Moves.Count);
+        Assert.Equal(level, flow.Level);
+        Assert.Equal(result, flow.Result.Kind);
+        Assert.Equal(marks, flow.Marks);
+        Assert.Equal(hints, flow.Hints);
+    }
+
+    [Fact(DisplayName = "The sentence goes when a move is played")]
+    public void TheSentenceGoesWhenAMoveIsPlayed()
+    {
+        var flow = new GameFlow(new FakeEngine("e7e5"), Level.All[3]);
+        Assert.NotNull(flow.ExplainTap(KnightIsSelected, NotAnL));
+
+        Assert.True(flow.TryPlayerMove(new Move(Squares.Index(4, 1), Squares.Index(4, 3)), out _));
+
+        Assert.Null(flow.Refusal);
+    }
+
+    [Fact]
+    public void ChoosingAPieceThatCanMoveLeavesNoSentence()
+    {
+        var flow = new GameFlow(new FakeEngine("e7e5"), Level.All[3]);
+        Assert.NotNull(flow.ExplainTap(KnightIsSelected, NotAnL));
+
+        Assert.Null(flow.ExplainTap(Squares.None, KnightIsSelected));
+        Assert.Null(flow.Refusal);
+    }
+
+    [Fact]
+    public async Task ATakeBackClearsTheSentence()
+    {
+        var flow = new GameFlow(new FakeEngine("e7e5"), Level.All[3]);
+        Assert.True(flow.TryPlayerMove(new Move(Squares.Index(4, 1), Squares.Index(4, 3)), out _));
+        Assert.NotNull(await flow.PlayEngineMoveAsync());
+        Assert.NotNull(flow.ExplainTap(KnightIsSelected, NotAnL));
+
+        Assert.True(flow.UndoLastMove());
+
+        Assert.Null(flow.Refusal);
+    }
+
+    [Fact]
+    public void ARestartClearsTheSentence()
+    {
+        var flow = new GameFlow(new FakeEngine("e7e5"), Level.All[3]);
+        Assert.NotNull(flow.ExplainTap(KnightIsSelected, NotAnL));
+
+        Assert.True(flow.Restart());
+
+        Assert.Null(flow.Refusal);
+    }
+
+    [Fact]
+    public void ANewGameClearsTheSentence()
+    {
+        var flow = new GameFlow(new FakeEngine("e7e5"), Level.All[3]);
+        Assert.NotNull(flow.ExplainTap(KnightIsSelected, NotAnL));
+
+        flow.NewGame();
+
+        Assert.Null(flow.Refusal);
+    }
 }

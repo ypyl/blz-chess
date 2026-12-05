@@ -136,6 +136,17 @@ counts files better with clean squares than with labels in the corners).
   beside them are decorative. This is the line that answers "what is that cross", and it is
   always there rather than behind a hover or a question mark, because a finger has no hover
   and the question arrives while the player is looking at the mark.
+- A tap that moves nothing says why, in the status line: "Your king is in check.", "Your
+  knight has nowhere to go." when the tapped piece is pinned or blocked in, or "Your
+  knight cannot go there." for every other refused tap of a selected piece. The check wins
+  because it explains every refused tap in the position at once and it is the rule a
+  beginner does not know they are breaking; the piece's own trouble is next, because a
+  pinned piece looks exactly like a free one; the rest is deliberately plain, since a
+  lesson is not an explanation. All three are under thirty characters, because the status
+  line is one reserved line with an ellipsis and half a sentence is worse than none. A tap
+  that selects a piece, plays a move, or lands on nothing of the player's says nothing, and
+  the sentence goes with the next move. A drag that lands nowhere still says nothing: the
+  piece going back is the answer.
 - A piece can be picked up and dropped on its destination. Pressing one of the
   player's own pieces takes hold of it once the pointer has travelled 6 CSS pixels,
   and its legal destinations light up while it travels; letting go on one plays the

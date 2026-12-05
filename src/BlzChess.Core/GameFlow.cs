@@ -82,6 +82,12 @@ public sealed class GameFlow
     /// </summary>
     public Piece? LostPiece { get; private set; }
 
+    /// <summary>
+    /// Why the player's last tap moved nothing, or nothing when it did. One at a time: a
+    /// sentence about a board the game has moved past is a lie.
+    /// </summary>
+    public string? Refusal { get; private set; }
+
     public GameSession Session { get; private set; } = default!;
 
     public Level Level => Session.Level;
@@ -109,8 +115,10 @@ public sealed class GameFlow
         _markToken++;
         Verdict = null;
 
-        // The offer was about the exchange that the player has just answered.
+        // The offer was about the exchange that the player has just answered, and the
+        // sentence was about a tap the move has answered too.
         LostPiece = null;
+        Refusal = null;
 
         // The suggestion was about the position before this move.
         DropSuggestion();
@@ -267,6 +275,20 @@ public sealed class GameFlow
     }
 
     /// <summary>
+    /// Says why a tap moved no piece, and keeps the sentence until the game moves. The page
+    /// asks on every tap, because the answer is also what clears the sentence before it.
+    /// Returns nothing while the computer is thinking or the game is over: there is no
+    /// refused tap to explain when it is not the player's turn.
+    /// </summary>
+    public string? ExplainTap(int selected, int square)
+    {
+        Refusal = Stage == GameStage.Playing && !Session.IsEngineThinking
+            ? MoveRefusal.Explain(Session.Game.Position, Session.PlayerColor, selected, square)
+            : null;
+        return Refusal;
+    }
+
+    /// <summary>
     /// Changes the opponent for its next move, only while a game is in progress. The
     /// game itself is untouched.
     /// </summary>
@@ -302,6 +324,7 @@ public sealed class GameFlow
         DropSuggestion();
         DropMark();
         LostPiece = null;
+        Refusal = null;
         return true;
     }
 
@@ -396,6 +419,7 @@ public sealed class GameFlow
         Session = new GameSession(level, _engine, _seed());
         Stage = GameStage.Playing;
         LostPiece = null;
+        Refusal = null;
         DropSuggestion();
     }
 
