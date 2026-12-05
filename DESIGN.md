@@ -28,6 +28,19 @@ counts files better with clean squares than with labels in the corners).
   alone once it is over. The pair sits in one slot, so the header has one shape.
 - The level list is always enabled: mid-game it changes the opponent's next move,
   after a result it changes the next game's.
+- The weakest level, "First game", is the level that helps. It is named for the game and
+  not for the player in it: a name that says "child" tells a nine-year-old this is the
+  baby one and tells everyone else the bottom rung is not for them. The hint switch opens
+  on there, and the marks switch is not drawn at all. Hidden rather than switched off,
+  because a child presses every icon on the page, and the one that grades their moves is
+  the one this level exists to keep away. The switch that marks moves is the only control
+  that comes and goes with the level; the hint switch is the player's once the page has
+  opened, and a restart keeps it where they left it.
+- When the computer takes a knight or more at that level, the status line says what went
+  and the take-back lights up in the accent colour. The words are short on purpose: the
+  status is one reserved line with an ellipsis on a narrow window, and "Knight taken.
+  Undo?" fits where "Your white knight was taken. Take it back?" does not. The offer adds
+  a way back, not a fact: the shelf already shows the piece that went.
 - The header holds the level and the actions, nothing else. The status lives under
   the board, centered, in a slot with its own reserved height, so "Your move",
   "Thinking" and the result take the same room and the board never moves: the shell

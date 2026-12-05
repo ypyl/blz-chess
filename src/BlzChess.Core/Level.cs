@@ -1,16 +1,24 @@
 namespace BlzChess.Core;
 
 /// <summary>
-/// One opponent level: what the engine is asked for, and how often it is bypassed
-/// for a random legal move. The weakest level exists because Stockfish's floor is
-/// far above "does not know the rules".
+/// One opponent level: what the engine is asked for, how often it is bypassed
+/// for a random legal move, and what the page does to help a beginner at it. The weakest
+/// level exists because Stockfish's floor is far above "does not know the rules".
 /// </summary>
-public sealed record Level(int Index, string Name, int SkillLevel, int Depth, int MoveTimeMs, double RandomChance)
+public sealed record Level(
+    int Index,
+    string Name,
+    int SkillLevel,
+    int Depth,
+    int MoveTimeMs,
+    double RandomChance,
+    LevelHelp? Help = null)
 {
     /// <summary>The ladder, weakest first. Order is the page's order and the spec's order.</summary>
     public static IReadOnlyList<Level> All { get; } =
     [
-        new(1, "Random", SkillLevel: 0, Depth: 1, MoveTimeMs: 100, RandomChance: 0.80),
+        new(1, "First game", SkillLevel: 0, Depth: 1, MoveTimeMs: 100, RandomChance: 0.80,
+            Help: LevelHelp.FirstGame),
         new(2, "Learner", SkillLevel: 0, Depth: 2, MoveTimeMs: 150, RandomChance: 0.50),
         new(3, "Beginner", SkillLevel: 1, Depth: 4, MoveTimeMs: 200, RandomChance: 0.25),
         new(4, "Casual", SkillLevel: 5, Depth: 6, MoveTimeMs: 400, RandomChance: 0.05),
@@ -21,7 +29,7 @@ public sealed record Level(int Index, string Name, int SkillLevel, int Depth, in
     /// <summary>
     /// The strength a question is answered at, never a level the page offers. A hint
     /// asked at the opponent's level would sometimes recommend the blunder that makes
-    /// "Random" feel like a first game. Depth is modest because the answer
+    /// the weakest opponent feel like a first game. Depth is modest because the answer
     /// is drawn while the player waits.
     /// </summary>
     public static Level Coach { get; } =
@@ -35,6 +43,15 @@ public sealed record Level(int Index, string Name, int SkillLevel, int Depth, in
     /// </summary>
     public static Level Grader { get; } =
         new(Index: 0, Name: "Grader", SkillLevel: 20, Depth: 12, MoveTimeMs: 0, RandomChance: 0.0);
+
+    /// <summary>Whether the page shows a suggested move when it opens at this level.</summary>
+    public bool HintsOnLoad => Help?.HintsOn ?? false;
+
+    /// <summary>Whether the page offers the switch that marks the player's moves here.</summary>
+    public bool OffersMarks => Help?.OffersMarks ?? true;
+
+    /// <summary>Whether the page offers the last move back when the computer takes a real piece here.</summary>
+    public bool OffersTakeBack => Help?.OffersTakeBack ?? false;
 
     public static Level Weakest => All[0];
 
