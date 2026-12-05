@@ -16,6 +16,10 @@ are in `AGENTS.md` under **Versions and changelog**.
 
 ### Added
 
+- A tap that moves no piece now says why, in the line under the board: your king is in
+  check, the piece has nowhere to go, or the piece cannot go there. Before, the tap was
+  silent and the piece simply stayed where it was, which read as the app ignoring you.
+
 - The page says which version of the app it is running, in the bottom right corner. It is
   the release when you are on a release, and the release plus what came after it when the
   build is newer, so a problem can be reported against the build it happened on. It takes no

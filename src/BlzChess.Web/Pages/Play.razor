@@ -275,8 +275,8 @@
     private string Status => _flow.Result.IsOver
         ? _flow.Result.Describe(Color.White)
         : _thinking ? "Thinking…"
-        : _flow.LostPiece is { } lost ? $"{lost.Type} taken. Undo?"
-        : "Your move.";
+        : _flow.Refusal
+            ?? (_flow.LostPiece is { } lost ? $"{lost.Type} taken. Undo?" : "Your move.");
 
     /// <summary>
     /// Changes the opponent without touching the game, and remembers the choice so the next
@@ -421,6 +421,10 @@
             && clicked.Color == session.PlayerColor
                 ? session.LegalMovesFrom(square)
                 : [];
+
+        // Asked on every tap that did not play a move, because the answer is also what
+        // clears the sentence before it: one place, so nothing else has to remember.
+        _flow.ExplainTap(_selected, square);
 
         if (legalFromSquare.Count == 0)
         {
