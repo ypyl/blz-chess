@@ -268,15 +268,10 @@ else
   warn "OpenSpec CLI not found, so config.yaml was not validated"
 fi
 
-pinned=$(sed -n 's/^- OpenSpec CLI:[[:space:]]*\([0-9][0-9.]*\).*/\1/p' AGENTS.md 2>/dev/null | head -1)
-generated=$(sed -n 's/^  generatedBy: "\(.*\)"$/\1/p' .agents/skills/openspec-propose/SKILL.md 2>/dev/null | head -1)
-if [[ -z "$generated" ]]; then
-  warn "no generated skills found, so the pinned OpenSpec version was not compared"
-elif [[ -n "$pinned" && "$pinned" != "$generated" ]]; then
-  warn "generated skills are $generated, AGENTS.md pins $pinned: re-read the override note"
-else
-  ok "generated skills match the pinned OpenSpec version"
-fi
+# Nothing here compares an OpenSpec version: the CLI's own files carry none, and a number
+# in AGENTS.md only records the machine of the day it was written. Whether the generated
+# skills are current is a question only the installed CLI can answer, it costs seconds, and
+# scripts/verify.sh asks it. This script stays the fast half.
 
 # --- summary ---------------------------------------------------------------
 
