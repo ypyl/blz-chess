@@ -29,8 +29,9 @@ Do not infer a product from the folder. There is nothing to read yet.
 Do these, report each result, and stop at the first failure:
 
 - `node --version` is 22.12 or newer.
-- `openspec --version` is 1.17.0. If it is missing or older, ask before running
-  `npm install -g @fission-ai/openspec@1.17.0`, because it changes the machine.
+- `openspec --version` answers. If it is missing, ask before running
+  `npm install -g @fission-ai/openspec`, because it changes the machine, and run
+  `openspec update` afterwards so the generated skills are the ones it ships.
   If the human declines or there is no network, stop and say what is blocked.
 - `git rev-parse --is-inside-work-tree`. When that fails, run
   `git init -b main`, then commit the copy as it stands as

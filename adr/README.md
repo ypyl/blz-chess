@@ -11,6 +11,7 @@ the old one Superseded.
 |---|---|---|
 | [0001](0001-blazor-wasm-on-github-pages.md) | Blazor WebAssembly and Stockfish, statically hosted on GitHub Pages | Accepted |
 | [0002](0002-help-by-taking-back.md) | Help by giving the move back, not by playing worse | Accepted |
+| [0003](0003-openspec-skills-are-the-clis.md) | The OpenSpec skills are the CLI's, and nothing pins its version | Accepted |
 
 ## Adding a decision
 
