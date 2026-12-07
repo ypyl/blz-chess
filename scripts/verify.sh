@@ -31,6 +31,24 @@ run() {
 
 bash scripts/check-change.sh || status=1
 
+# The skills OpenSpec owns are the CLI's own files, and nothing here pins a version: the only
+# honest question is whether the installed CLI would change them now. It takes seconds, so it
+# belongs here and not in the pre-commit hook.
+if ! command -v openspec >/dev/null 2>&1; then
+  printf '\n==> Generated skills: openspec is not installed, skipped\n'
+else
+  planned=$(openspec update --dry-run --json 2>/dev/null)
+  if [[ $? -ne 0 ]]; then
+    printf '\n==> Generated skills: openspec update --dry-run failed, skipped\n'
+  elif printf '%s' "$planned" | grep -q '"action"'; then
+    printf '\n==> Generated skills: the installed OpenSpec CLI would change them\n'
+    printf '  FAIL run "openspec update" and commit what it writes\n'
+    status=1
+  else
+    printf '\n==> Generated skills: the installed OpenSpec CLI would change nothing\n'
+  fi
+fi
+
 if command -v node >/dev/null 2>&1 && [[ -f scripts/gate.test.mjs ]]; then
   run "Gate page" "node --test scripts/gate.test.mjs"
 else
