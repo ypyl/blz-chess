@@ -22,4 +22,10 @@
     <ProjectReference Include="..\..\src\BlzChess.Core\BlzChess.Core.csproj" />
   </ItemGroup>
 
+  <!-- The slice the app ships, so the tests hold the real file to the rules rather than a
+       fixture written to pass. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\src\BlzChess.Web\Data\puzzles.csv" LogicalName="puzzles.csv" />
+  </ItemGroup>
+
 </Project>

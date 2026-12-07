@@ -510,4 +510,26 @@ public class GameFlowTests
 
         Assert.Null(flow.Refusal);
     }
+
+    [Fact(DisplayName = "The page opens on a game")]
+    public void ThePageOpensOnAGame()
+    {
+        // What a visit shows before anything is pressed: a game at the opening, not a puzzle.
+        var flow = new GameFlow(new FakeEngine("e7e5"));
+
+        Assert.Equal(GameStage.Playing, flow.Stage);
+        Assert.Equal(Fen.StartingPosition, flow.Session.Game.Fen);
+    }
+
+    [Fact(DisplayName = "Turning back starts a fresh game")]
+    public void TurningBackStartsAFreshGame()
+    {
+        // What the page builds when the puzzle board closes: a new game at the level that was
+        // in play, not the band the puzzles were picked by.
+        var flow = new GameFlow(new FakeEngine("e7e5"), Level.All[3]);
+
+        Assert.Equal("Casual", flow.Level.Name);
+        Assert.Equal(Fen.StartingPosition, flow.Session.Game.Fen);
+        Assert.Empty(flow.Session.Game.Moves);
+    }
 }

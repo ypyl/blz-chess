@@ -13,10 +13,12 @@ alone.
 ## What this is
 
 BlzChess is chess for casual players in one browser tab: a Blazor WebAssembly
-PWA that plays a game against Stockfish running in that same tab, with no
-account, no server, and nothing stored outside the visitor's own browser. It is
-for someone who wants a quick game, and it is explicitly not a chess platform:
-no ratings, no tournaments, no online play, no accounts, no analysis library.
+PWA that plays a game against Stockfish running in that same tab and lets the
+player solve puzzles from a set it carries, with no account, no server, and
+nothing stored outside the visitor's own browser. It is for someone who wants a
+quick game or one idea to find. It is explicitly not a chess platform: no
+ratings, no tournaments, no online play, no accounts, no analysis library, and no
+score kept. The two boards are the product; a third is a decision.
 
 ## Skills
 

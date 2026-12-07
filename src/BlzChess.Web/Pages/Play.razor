@@ -9,10 +9,12 @@
 
 <main class="shell">
     <header class="bar">
-        <select @key="_flow.Level?.Index"
+        @* One list, two meanings: the opponent's strength in a game, the puzzle band while a
+           puzzle is showing. The words are the levels' own, so the page has one scale. *@
+        <select @key="@(_puzzling ? $"p{_desk?.Band.Index}" : $"g{_flow.Level.Index}")"
                 class="level-select"
-                aria-label="Opponent level"
-                value="@_flow.Level.Index"
+                aria-label="@(_puzzling ? "Puzzle difficulty" : "Opponent level")"
+                value="@(_puzzling ? _desk?.Band.Index : _flow.Level.Index)"
                 @onchange="OnLevelChangedAsync">
             @foreach (var level in Level.All)
             {
@@ -20,7 +22,7 @@
             }
         </select>
         <div class="actions">
-            @if (_flow.Stage == GameStage.Playing)
+            @if (!_puzzling && _flow.Stage == GameStage.Playing)
             {
                 <button type="button"
                         class="ghost @(_flow.LostPiece is not null ? "on" : null)"
@@ -32,6 +34,10 @@
             @* The two toggles are symbols: a switch you hold on is a state, and a word for
                it costs width the header does not have on a phone. The name is on the
                button, so a screen reader still hears what the glyph means. *@
+            @* Not drawn while a puzzle is showing: the engine is not involved, and a
+               lightbulb that asks nothing is worse than no lightbulb. *@
+            @if (!_puzzling)
+            {
             <button type="button"
                     class="ghost icon @(_flow.Hints ? "on" : null)"
                     aria-pressed="@(_flow.Hints ? "true" : "false")"
@@ -44,9 +50,10 @@
                     <rect x="9.6" y="20.2" width="4.8" height="1.4" rx=".7" />
                 </svg>
             </button>
+            }
             @* Not offered at a level that helps: a switch that grades a beginner's moves is
                the one thing that level exists to keep off the page. *@
-            @if (MarksOffered)
+            @if (!_puzzling && MarksOffered)
             {
                 <button type="button"
                         class="ghost icon @(_flow.Marks ? "on" : null)"
@@ -61,6 +68,19 @@
                 </button>
             }
             <button type="button" class="ghost" @onclick="HeaderAction">@HeaderActionLabel</button>
+            @* The way in and out of puzzles, at the far end of the row so a mis-tap cannot
+               end a game in progress. A puzzle piece: the one glyph in the app that is not a
+               chess piece, which is exactly the point. *@
+            <button type="button"
+                    class="ghost icon @(_puzzling ? "on" : null)"
+                    aria-pressed="@(_puzzling ? "true" : "false")"
+                    aria-label="Puzzles"
+                    title="@(_puzzling ? "Back to the game" : "Solve a puzzle")"
+                    @onclick="TogglePuzzles">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M4 9a1 1 0 0 1 1-1h2V6a2 2 0 1 1 4 0v2h8a1 1 0 0 1 1 1v3h-2a2 2 0 1 0 0 4h2v3a1 1 0 0 1-1 1h-4v-2a2 2 0 1 0-4 0v2H5a1 1 0 0 1-1-1Z" />
+                </svg>
+            </button>
         </div>
     </header>
 
@@ -75,7 +95,7 @@
                 <img src="@PiecePath(taken.Piece)" alt="" aria-hidden="true" draggable="false" />
             </span>
         }
-        @if (Material.Taken(Game, Color.White) is > 0 and var whiteTaken)
+        @if (TakenValue(Color.White) is > 0 and var whiteTaken)
         {
             <span class="tray-score" aria-hidden="true">@($"+{whiteTaken}")</span>
         }
@@ -110,7 +130,7 @@
                        not written: it carries no name and no number, so the board says what
                        it said before about the square itself. Out of flow, so it cannot
                        change a cell or push the board. *@
-                    @if (_flow.Verdict is { } verdict && verdict.Square == square)
+                    @if (!_puzzling && _flow.Verdict is { } verdict && verdict.Square == square)
                     {
                         <MarkGlyph Quality="verdict.Quality" />
                     }
@@ -130,7 +150,7 @@
         }
         @* The suggested move. The same overlay as the computer's move, dashed and
            thinner, because two solid arrows would be a guess about which is which. *@
-        @if (_flow.Suggestion is { } suggestion && _flow.Stage == GameStage.Playing)
+        @if (!_puzzling && _flow.Suggestion is { } suggestion && _flow.Stage == GameStage.Playing)
         {
             var (hintLine, hintHead) = ArrowGeometry(suggestion);
             <svg class="engine-arrow hint-arrow" viewBox="0 0 800 800" preserveAspectRatio="none" aria-hidden="true">
@@ -140,7 +160,7 @@
         }
         @* Inside the board, not beside it: `inset: 0` resolves against the nearest
            positioned ancestor, and a sibling would have spanned the window. *@
-        @if (_engineMove is { } move)
+        @if (Arrow is { } move)
         {
             var (line, head) = ArrowGeometry(move);
             <svg class="engine-arrow" viewBox="0 0 800 800" preserveAspectRatio="none" aria-hidden="true">
@@ -159,7 +179,7 @@
                 <img src="@PiecePath(taken.Piece)" alt="" aria-hidden="true" draggable="false" />
             </span>
         }
-        @if (Material.Taken(Game, Color.Black) is > 0 and var blackTaken)
+        @if (TakenValue(Color.Black) is > 0 and var blackTaken)
         {
             <span class="tray-score" aria-hidden="true">@($"+{blackTaken}")</span>
         }
@@ -173,7 +193,7 @@
        its height whether or not it holds anything, so turning the marks on cannot move the
        board: the shell is centred, and a row that appeared would push it up. *@
     <p class="legend">
-        @if (_flow.Marks)
+        @if (!_puzzling && _flow.Marks)
         {
             <span class="visually-hidden">A mark on a square says how good that move was:</span>
             @foreach (var quality in MoveQualityWords.All)
@@ -191,11 +211,22 @@
 
 @code {
     private GameFlow _flow = default!;
+    private bool _puzzling;
+    private PuzzleDesk? _desk;
+    private string? _puzzleSays;
+    private Level _levelInPlay = Level.Weakest;
     private int _selected = Squares.None;
     private HashSet<int> _targets = [];
     private bool _thinking;
     private Move? _engineMove;
     private string? _error;
+
+    /// <summary>
+    /// Which board the page is showing, for answers that are still on their way. An engine
+    /// reply that arrives after the player has turned to puzzles would draw its arrow on a
+    /// puzzle, so the token is compared before anything is kept.
+    /// </summary>
+    private int _boardToken;
 
     private ElementReference _board;
     private double _boardLeft;
@@ -243,12 +274,13 @@
         StateHasChanged();
     }
 
-    private string HeaderActionLabel => _flow.Stage == GameStage.Finished ? "New game" : "Restart";
+    private string HeaderActionLabel =>
+        _puzzling ? "Next puzzle" : _flow.Stage == GameStage.Finished ? "New game" : "Restart";
 
     /// <summary>The marks switch is offered while a game runs, and only where the level marks moves.</summary>
     private bool MarksOffered => _flow.Stage == GameStage.Playing && _flow.Level.OffersMarks;
 
-    private string SuggestionText => _flow.Suggestion is { } move
+    private string SuggestionText => !_puzzling && _flow.Suggestion is { } move
         ? $"Suggested move: {Squares.Name(move.From)} to {Squares.Name(move.To)}."
         : string.Empty;
 
@@ -272,11 +304,52 @@
         }
     }
 
-    private string Status => _flow.Result.IsOver
+    private string Status => _puzzling ? PuzzleStatus : GameStatus;
+
+    private string GameStatus => _flow.Result.IsOver
         ? _flow.Result.Describe(Color.White)
         : _thinking ? "Thinking…"
         : _flow.Refusal
             ?? (_flow.LostPiece is { } lost ? $"{lost.Type} taken. Undo?" : "Your move.");
+
+    /// <summary>
+    /// What the puzzle board says, in the status line's one reserved row: the same "Your
+    /// move." the game uses, the nudge after a wrong move, and what the puzzle was about once
+    /// it is solved. The words for a theme come from the rules, not from the markup, so a tag
+    /// cannot leak onto the page as jargon.
+    /// </summary>
+    private string PuzzleStatus
+    {
+        get
+        {
+            if (_desk?.Run is not { } run)
+            {
+                return "No puzzle.";
+            }
+
+            if (_puzzleSays is { } says)
+            {
+                return says;
+            }
+
+            if (!run.Solved)
+            {
+                return "Your move.";
+            }
+
+            var about = PuzzleThemes.Describe(run.Puzzle.Themes);
+            return about.Length == 0
+                ? "Solved."
+                : $"Solved. {char.ToUpperInvariant(about[0])}{about[1..]}.";
+        }
+    }
+
+    /// <summary>
+    /// The arrow the board draws over the last move: the computer's in a game, the other
+    /// side's in a puzzle. Nothing once a puzzle is solved, when there is no last move to point
+    /// at that the player did not make.
+    /// </summary>
+    private Move? Arrow => _puzzling ? _desk?.Run?.LastMove : _engineMove;
 
     /// <summary>
     /// Changes the opponent without touching the game, and remembers the choice so the next
@@ -285,7 +358,23 @@
     /// </summary>
     private async Task OnLevelChangedAsync(ChangeEventArgs args)
     {
-        if (int.TryParse(args.Value?.ToString(), out var index) && _flow.ChangeLevel(Level.ByIndex(index)))
+        if (!int.TryParse(args.Value?.ToString(), out var index))
+        {
+            return;
+        }
+
+        // While a puzzle is showing the list chooses a band. That is not the level the browser
+        // keeps: the band is a way of picking a puzzle and is gone with the next visit, which
+        // is what keeps "the level and nothing else" true.
+        if (_puzzling)
+        {
+            _desk?.Choose(Level.ByIndex(index));
+            _puzzleSays = null;
+            ClearSelection();
+            return;
+        }
+
+        if (_flow.ChangeLevel(Level.ByIndex(index)))
         {
             _error = null;
             await LevelPreference.RememberAsync(_flow.Level);
@@ -305,6 +394,12 @@
 
     private void HeaderAction()
     {
+        if (_puzzling)
+        {
+            NextPuzzle();
+            return;
+        }
+
         if (_flow.Stage == GameStage.Finished)
         {
             NewGame();
@@ -319,6 +414,69 @@
             _error = null;
             _ = _flow.SuggestAsync();
         }
+    }
+
+    /// <summary>
+    /// Turns the board into a puzzle and back. Turning to puzzles lets the game go, exactly as
+    /// a reload does; turning back starts a fresh one at the level that was in play, not at the
+    /// band the puzzles were being picked by.
+    /// </summary>
+    private void TogglePuzzles()
+    {
+        _boardToken++;
+        ClearSelection();
+        _engineMove = null;
+        _thinking = false;
+        _error = null;
+        _puzzleSays = null;
+
+        if (_puzzling)
+        {
+            _puzzling = false;
+            _desk?.Close();
+            _flow = new GameFlow(Engine, _levelInPlay);
+            _ = _flow.SuggestAsync();
+            return;
+        }
+
+        _levelInPlay = _flow.Level;
+        _puzzling = true;
+        OpenDesk()?.Open(_levelInPlay);
+    }
+
+    /// <summary>
+    /// The desk, read from the assembly the first time it is wanted: a visit that only plays
+    /// chess never parses the slice.
+    /// </summary>
+    private PuzzleDesk? OpenDesk()
+    {
+        if (_desk is not null)
+        {
+            return _desk;
+        }
+
+        try
+        {
+            _desk = new PuzzleDesk(PuzzleBook.FromCsv(PuzzleData.Csv()));
+            return _desk;
+        }
+        catch (Exception)
+        {
+            _error = "The puzzles could not be read.";
+            return null;
+        }
+    }
+
+    /// <summary>Puts another puzzle from the band on the board.</summary>
+    private void NextPuzzle()
+    {
+        if (OpenDesk()?.Next() is null)
+        {
+            _error ??= "No puzzles at this level.";
+        }
+
+        _puzzleSays = null;
+        ClearSelection();
     }
 
     private void NewGame()
@@ -337,18 +495,23 @@
         _targets = [];
     }
 
-    private Piece? PieceAt(int square) => _flow.Session?.Game.Position[square];
+    private Piece? PieceAt(int square) =>
+        _puzzling ? _desk?.Run?.Position[square] : _flow.Session?.Game.Position[square];
+
+    /// <summary>The pieces off the board, on the side that took them. A puzzle has no shelf: it is one position, not a game from the opening.</summary>
+    private int TakenValue(Color color) =>
+        _puzzling || _flow.Session is null ? 0 : Material.Taken(Game, color);
 
     /// <summary>
     /// The pieces of <paramref name="color"/> that are off the board, in the order of
     /// value, so the same row means the same thing game after game.
     /// </summary>
     private IEnumerable<CapturedPiece> Taken(Color color) =>
-        _flow.Session is { } session
-            ? session.Game.Captured
+        _puzzling || _flow.Session is not { } session
+            ? []
+            : session.Game.Captured
                 .Where(taken => taken.Piece.Color == color)
-                .OrderBy(taken => (int)taken.Piece.Type)
-            : [];
+                .OrderBy(taken => (int)taken.Piece.Type);
 
     private string TakenByComputer => DescribeTray(Color.White, "The computer has taken");
 
@@ -373,6 +536,7 @@
     private string SquareClass(int square)
     {
         var classes = new List<string> { "square", Squares.IsLight(square) ? "light" : "dark" };
+        var locked = _puzzling ? _desk?.Run is not { Solved: false } : _thinking || _flow.Stage != GameStage.Playing;
         if (_selected == square)
         {
             classes.Add("selected");
@@ -388,7 +552,7 @@
             classes.Add("lifted");
         }
 
-        if (_thinking || _flow.Stage != GameStage.Playing)
+        if (locked)
         {
             classes.Add("locked");
         }
@@ -402,9 +566,21 @@
         return PieceAt(square) is { } piece ? $"{name}, {PieceAlt(piece)}" : $"{name}, empty";
     }
 
+    /// <summary>True when the board on the screen can take a move: a game in play, or a puzzle not yet solved.</summary>
+    private bool BoardReady =>
+        _puzzling
+            ? _desk?.Run is { Solved: false }
+            : _flow.Session is not null && _flow.Stage == GameStage.Playing && !_thinking;
+
+    /// <summary>The moves the piece on <paramref name="square"/> may make on the board that is showing.</summary>
+    private List<Move> MovesFrom(int square) =>
+        _puzzling
+            ? _desk?.Run is { Solved: false } run ? run.LegalMovesFrom(square) : []
+            : _flow.Session is { } session ? session.LegalMovesFrom(square) : [];
+
     private async Task OnSquareAsync(int square)
     {
-        if (_flow.Session is not { } session || _flow.Stage != GameStage.Playing || _thinking)
+        if (!BoardReady)
         {
             return;
         }
@@ -417,15 +593,20 @@
             }
         }
 
-        var legalFromSquare = PieceAt(square) is { } clicked
-            && clicked.Color == session.PlayerColor
-                ? session.LegalMovesFrom(square)
-                : [];
+        if (_puzzling)
+        {
+            // A puzzle's sentence is set when a move is refused, and any other tap is the
+            // player moving on, so the sentence goes with it.
+            _puzzleSays = null;
+        }
+        else
+        {
+            // Asked on every tap that did not play a move, because the answer is also what
+            // clears the sentence before it: one place, so nothing else has to remember.
+            _flow.ExplainTap(_selected, square);
+        }
 
-        // Asked on every tap that did not play a move, because the answer is also what
-        // clears the sentence before it: one place, so nothing else has to remember.
-        _flow.ExplainTap(_selected, square);
-
+        var legalFromSquare = MovesFrom(square);
         if (legalFromSquare.Count == 0)
         {
             ClearSelection();
@@ -443,6 +624,23 @@
     private async Task<bool> PlayAsync(int from, int to)
     {
         var move = new Move(from, to, PromotionIfAny(from, to));
+
+        // A puzzle answers from its own line: no engine, no waiting, and a move that is not
+        // the solution's is taken back rather than scored.
+        if (_puzzling)
+        {
+            if (_desk?.Run is not { Solved: false } run)
+            {
+                return false;
+            }
+
+            _puzzleSays = run.Play(move) == PuzzleOutcome.NotTheMove
+                ? "Not that move. Look again."
+                : null;
+            ClearSelection();
+            return true;
+        }
+
         if (!_flow.TryPlayerMove(move, out _))
         {
             return false;
@@ -480,12 +678,15 @@
     /// </summary>
     private void OnPointerDown(PointerEventArgs args, int square)
     {
-        if (_flow.Session is not { } session || _flow.Stage != GameStage.Playing || _thinking)
+        if (!BoardReady)
         {
             return;
         }
 
-        if (Drag.Lift(session, square) == Squares.None)
+        var lifts = _puzzling
+            ? Drag.Lift(_desk!.Run!.Position, Color.White, square) != Squares.None
+            : Drag.Lift(_flow.Session, square) != Squares.None;
+        if (!lifts)
         {
             return;
         }
@@ -605,13 +806,8 @@
     /// <summary>Selects a piece and its destinations, the way a click does.</summary>
     private void Select(int square)
     {
-        if (_flow.Session is not { } session)
-        {
-            return;
-        }
-
         _selected = square;
-        _targets = [.. session.LegalMovesFrom(square).Select(move => move.To)];
+        _targets = [.. MovesFrom(square).Select(move => move.To)];
     }
 
     private PieceType? PromotionIfAny(int from, int to)
@@ -623,21 +819,34 @@
 
     private async Task EngineReplyAsync()
     {
+        var token = _boardToken;
         _thinking = true;
         StateHasChanged();
         try
         {
-            _engineMove = await _flow.PlayEngineMoveAsync();
+            var move = await _flow.PlayEngineMoveAsync();
+            if (token != _boardToken)
+            {
+                return;
+            }
+
+            _engineMove = move;
             _error = null;
         }
         catch (Exception)
         {
-            _error = "The computer stopped answering. Start a new game.";
+            if (token == _boardToken)
+            {
+                _error = "The computer stopped answering. Start a new game.";
+            }
         }
         finally
         {
-            _thinking = false;
-            StateHasChanged();
+            if (token == _boardToken)
+            {
+                _thinking = false;
+                StateHasChanged();
+            }
         }
     }
 

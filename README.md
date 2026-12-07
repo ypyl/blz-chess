@@ -1,7 +1,8 @@
 # BlzChess
 
 Chess for casual players, in one browser tab. Open it, install it, play. No
-account, no server, nothing stored where anyone else can see it.
+account, no server, nothing stored where anyone else can see it. Solve a puzzle
+when one idea is what you want instead of a whole game.
 
 It is a Blazor WebAssembly PWA. The rules live in C#, the opponent is Stockfish
 compiled to WebAssembly and running in the same tab, and the site is static files
@@ -9,8 +10,9 @@ on GitHub Pages.
 
 ## What it is not
 
-Not a chess platform. No ratings, no tournaments, no puzzles, no online play, no
-accounts, no analysis library. If you want chess.com or lichess, use those.
+Not a chess platform. No ratings, no tournaments, no online play, no accounts, no
+analysis library, and no score kept. The puzzles are a fixed set the app carries,
+not a subscription to someone else's service. If you want chess.com or lichess, use those.
 
 ## How a game goes
 
@@ -23,6 +25,14 @@ The weakest level plays mostly random legal moves and helps: it opens with a sug
 move on and offers your move back when it takes a piece. The strongest plays Stockfish's
 choice at depth 16. A refresh loses the game, because it is not stored anywhere. The
 level you picked is the one thing the page keeps, in your own browser.
+
+## How a puzzle goes
+
+Press the puzzle piece at the end of the header. The board shows a position with the other
+side's move already played; find the move the puzzle is about. A move that is not it is
+taken back and the line under the board asks you to look again. Solve it and the page says what
+the idea was, in words. The level list chooses how hard the puzzles are, from "First game" to
+"Expert". Nothing about a puzzle is remembered.
 
 ## Status
 
@@ -85,6 +95,10 @@ by [stockfish.js](https://github.com/nmrugg/stockfish.js), vendored unmodified a
 
 The pieces are the Cburnett set from [Lichess](https://github.com/lichess-org/lila)
 (`wwwroot/pieces`), by Colin M.L. Burnett, CC BY-SA 3.0.
+
+The puzzles come from the [Lichess puzzle
+database](https://database.lichess.org/#puzzles), CC0 1.0. The app carries a slice of it,
+1,800 puzzles, committed at `src/BlzChess.Web/Data/puzzles.csv` with its provenance beside it.
 
 ## Licence
 

@@ -68,6 +68,16 @@ else
 '
 fi
 
+# The puzzle mode's page: the control that turns the board into a puzzle, and the promise
+# that choosing a band writes nothing down. The rules behind it are tested in C#.
+if command -v node >/dev/null 2>&1 && [[ -f scripts/puzzles.test.mjs ]]; then
+  run "Puzzle mode" "node --test scripts/puzzles.test.mjs"
+else
+  printf '
+==> Puzzle mode: node or scripts/puzzles.test.mjs is missing, skipped
+'
+fi
+
 # The page draws a game on its first render, so the value it draws from has to exist before
 # the component is built. An initialization that waits renders once without a game, which is
 # an unhandled error on the deployed site rather than a placeholder, and `dotnet run` cannot
