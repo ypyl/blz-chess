@@ -65,6 +65,10 @@ public static class MoveGenerator
         return [.. moves.Where(move => !LeavesKingAttacked(position, move))];
     }
 
+    /// <summary>Every legal move of the piece on <paramref name="from"/>, for a board's own highlighting.</summary>
+    public static List<Move> LegalMovesFrom(Position position, int from) =>
+        [.. LegalMoves(position).Where(move => move.From == from)];
+
     /// <summary>True when any of <paramref name="byColor"/>'s pieces attacks the square.</summary>
     public static bool IsSquareAttacked(Position position, int square, Color byColor)
     {

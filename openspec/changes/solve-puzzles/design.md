@@ -23,8 +23,10 @@ Selection, written into the rebuild script so the slice is reproducible:
 - at most four moves for the player, which keeps a puzzle a minute and not a study;
 - six bands, taken from the rating: under 1000, 1000–1300, 1300–1600, 1600–1900,
   1900–2200, and 2200 and up;
-- 300 puzzles per band, ordered by rating then id, so the same dump always produces the
-  same file. About 1,800 rows, 200 KB.
+- the solver is White, because the board has one orientation and the game already says the
+  player is White: a puzzle where you play Black would need a flipped board;
+- 300 puzzles per band, the best-liked first, then written easiest first, so the same dump
+  always produces the same file. About 1,800 rows, 230 KB.
 
 The bands are the level names because the level list is the only difficulty control the
 page has, and adding a second one would put two scales on one screen. A band is not a
@@ -59,7 +61,11 @@ itself, cannot be slow, and works when the engine does not.
   the first move is legal in it, and every later move is legal in the position the one before
   it produces. A puzzle that survives that cannot fail on the board.
 
-`PuzzleBook` parses the slice into puzzles, grouped by band, and hands out one at a time.
+`PuzzleBook` parses the slice into puzzles, grouped by band, and hands out one at a time. It
+checks a row's shape and not its line: replaying eighteen hundred lines on the first click
+took the page away for a moment the player did not ask for. A line is checked when its puzzle
+is put on the board, where it costs one puzzle, and the desk steps over one that does not play
+out. On this machine the first puzzle arrives 282 ms after the click.
 
 ## The page
 

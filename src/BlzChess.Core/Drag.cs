@@ -27,6 +27,21 @@ public static class Drag
     }
 
     /// <summary>
+    /// The square a press lifts a piece from on a board that is not a game. Same rule, without
+    /// the turn or the clock, because a puzzle has only the player's turn and no engine.
+    /// </summary>
+    public static int Lift(Position position, Color player, int square)
+    {
+        ArgumentNullException.ThrowIfNull(position);
+        if (square == Squares.None || position[square] is not { } piece || piece.Color != player)
+        {
+            return Squares.None;
+        }
+
+        return MoveGenerator.LegalMovesFrom(position, square).Count == 0 ? Squares.None : square;
+    }
+
+    /// <summary>
     /// The square a release plays a move on, or <see cref="Squares.None"/> when the
     /// release is not on one of the lifted piece's destinations. A release anywhere
     /// else is not a move, and the piece stays where it was.

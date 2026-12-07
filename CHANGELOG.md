@@ -16,6 +16,14 @@ are in `AGENTS.md` under **Versions and changelog**.
 
 ### Added
 
+- Puzzles. The puzzle piece at the end of the header turns the board into a puzzle and back.
+  A puzzle shows a position with the other side's move already played, and the move it is
+  about is the one the rules allow; a move that is not it is taken back and the line under
+  the board asks you to look again. Solving one says what the idea was, in words. The level
+  list chooses how hard the puzzles are, from "First game" to "Expert", and nothing about a
+  puzzle is stored. The app carries 1,800 puzzles from the Lichess database, which is free to
+  use, so a puzzle needs no network.
+
 - A tap that moves no piece now says why, in the line under the board: your king is in
   check, the piece has nowhere to go, or the piece cannot go there. Before, the tap was
   silent and the piece simply stayed where it was, which read as the app ignoring you.

@@ -117,6 +117,18 @@ counts files better with clean squares than with labels in the corners).
   colours. Asked at the coach's strength, never the opponent's. The switch is off on load
   and not remembered; a hidden line names the move for a screen reader, because an arrow
   says nothing aloud.
+- The board shows one of two things, and the header says which. A puzzle piece at the far end
+  of the actions row turns the board into a puzzle and back; it is as far from `Restart` as the
+  row allows, because a mis-tap there would end a game. While a puzzle is showing, the level
+  list chooses a difficulty band, `Restart` reads `Next puzzle`, and the hint and marks
+  switches are not drawn: the engine is not involved in a puzzle, and a control that asks it
+  would be a lie. It is the one glyph in the app that is not a chess piece, which is exactly
+  what it says.
+- On a puzzle board the status line carries the puzzle's words in the row that already carries
+  "Your move.": "Not that move. Look again." after a wrong move, and "Solved. A mate in one."
+  once it is done, with the idea named in the page's words rather than the published tag. The
+  tray rows stay, empty: a puzzle is one position and has no shelf, and the rows are what keeps
+  the board from moving between the two boards.
 - The marks switch turns on a verdict on each of your moves: a filled disc in the top corner
   of the square the piece landed on, holding a glyph in the page colour. Best is a star on
   the accent gold, good a tick on the secondary grey, dubious a question mark on the deep

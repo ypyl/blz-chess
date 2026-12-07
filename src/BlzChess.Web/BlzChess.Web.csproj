@@ -49,6 +49,14 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.13" PrivateAssets="all" />
   </ItemGroup>
 
+  <!-- The puzzle slice is embedded rather than served: a resource cannot 404, the deploy's
+       base-path rewrite does not touch it, and it needs no entry in the service worker's
+       install list. `scripts/build-puzzles.mjs` writes Data/puzzles.csv; its provenance is in
+       Data/README.md. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Data\puzzles.csv" LogicalName="puzzles.csv" />
+  </ItemGroup>
+
   <ItemGroup>
     <ServiceWorker Include="wwwroot\service-worker.js" PublishedContent="wwwroot\service-worker.published.js" />
   </ItemGroup>
