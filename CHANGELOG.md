@@ -16,6 +16,11 @@ are in `AGENTS.md` under **Versions and changelog**.
 
 ### Added
 
+- The puzzles you solve are remembered in your browser, and a solved puzzle is not offered
+  again until you have solved its whole level. When a level is finished, the page says so, and
+  its puzzles stay available. It is a mark, not a score: no count, no streak, and nothing
+  leaves the browser.
+
 - Puzzles. The puzzle piece at the end of the header turns the board into a puzzle and back.
   A puzzle shows a position with the other side's move already played, and the move it is
   about is the one the rules allow; a move that is not it is taken back and the line under

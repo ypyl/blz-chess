@@ -24,7 +24,8 @@ insufficient material. "New game" starts a fresh game against the same opponent.
 The weakest level plays mostly random legal moves and helps: it opens with a suggested
 move on and offers your move back when it takes a piece. The strongest plays Stockfish's
 choice at depth 16. A refresh loses the game, because it is not stored anywhere. The
-level you picked is the one thing the page keeps, in your own browser.
+level you picked and the puzzles you have solved are the only things the page keeps, in your
+own browser.
 
 ## How a puzzle goes
 
@@ -32,7 +33,8 @@ Press the puzzle piece at the end of the header. The board shows a position with
 side's move already played; find the move the puzzle is about. A move that is not it is
 taken back and the line under the board asks you to look again. Solve it and the page says what
 the idea was, in words. The level list chooses how hard the puzzles are, from "First game" to
-"Expert". Nothing about a puzzle is remembered.
+"Expert". A puzzle you have solved is not offered again until you have solved its whole level,
+and then the page says so.
 
 ## Status
 

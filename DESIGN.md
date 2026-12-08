@@ -124,6 +124,11 @@ counts files better with clean squares than with labels in the corners).
   switches are not drawn: the engine is not involved in a puzzle, and a control that asks it
   would be a lie. It is the one glyph in the app that is not a chess piece, which is exactly
   what it says.
+- A solved puzzle is remembered and not offered again, so the puzzle board has to say when a
+  level is finished: the legend row, which is reserved and empty on a puzzle board, carries
+  "Every puzzle at this level is solved." in the secondary text colour. It costs no room and it
+  answers the one question a finished level raises. There is no count anywhere: a tick that
+  says "done" is a bookmark, a number that goes up is a score, and this app has no score.
 - On a puzzle board the status line carries the puzzle's words in the row that already carries
   "Your move.": "Not that move. Look again." after a wrong move, and "Solved. A mate in one."
   once it is done, with the idea named in the page's words rather than the published tag. The

@@ -532,4 +532,33 @@ public class GameFlowTests
         Assert.Equal(Fen.StartingPosition, flow.Session.Game.Fen);
         Assert.Empty(flow.Session.Game.Moves);
     }
+
+    [Fact(DisplayName = "Nothing but the level and the solved puzzles is kept")]
+    public void NothingButTheLevelAndTheSolvedPuzzlesIsKept()
+    {
+        // The page keeps two things and nothing else: the level, read back into the opening
+        // game, and the puzzles solved, which is a set of ids and not part of the game. What a
+        // band was set to is not kept, so a reload comes back to the level's band.
+        var flow = new GameFlow(new FakeEngine("e7e5"), Level.FromStored("4"));
+        var desk = new PuzzleDesk(PuzzleSlice.Book(PuzzleSlice.MateInOne), solved: ["0LkeS"]);
+
+        Assert.Equal("Casual", flow.Level.Name);
+        Assert.Equal(Level.Weakest, desk.Band);
+        Assert.False(desk.RunWasSolved);
+    }
+
+    [Fact(DisplayName = "The solved puzzles are kept in the browser and nowhere else")]
+    public void TheSolvedPuzzlesAreKeptInTheBrowserAndNowhereElse()
+    {
+        // Nothing in the rules knows about storage: the ids go through the browser shim, whose
+        // own test holds reading, writing, the cap, and a refusal. What is proved here is that
+        // the puzzle state is a set of ids and carries nothing about the player.
+        var desk = new PuzzleDesk(PuzzleSlice.Shipped(), solved: ["0LkeS"], pick: _ => 0);
+
+        desk.Open(Level.All[0]);
+        desk.MarkSolved(desk.Run!.Puzzle.Id);
+
+        Assert.Contains("0LkeS", desk.SolvedIds);
+        Assert.All(desk.SolvedIds, id => Assert.Equal(5, id.Length));
+    }
 }

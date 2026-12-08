@@ -62,6 +62,49 @@ test('The game starts anyway when the browser refuses storage', () => {
   assert.doesNotThrow(() => prefs.setLevel(3), 'a refusal must not reach the page');
 });
 
+test('A solved puzzle is remembered once and only once', () => {
+  const storage = memory();
+  const prefs = shim(storage);
+
+  assert.deepEqual([...prefs.solved()], [], 'nothing solved yet');
+
+  prefs.addSolved('0LkeS');
+  prefs.addSolved('0LkeS');
+  prefs.addSolved('04YLh');
+
+  assert.deepEqual([...prefs.solved()], ['0LkeS', '04YLh']);
+  assert.equal(storage.items.get('blz-chess.solved'), '0LkeS,04YLh');
+});
+
+test('The solved list stops growing past its limit', () => {
+  const storage = memory();
+  const prefs = shim(storage);
+
+  for (let index = 0; index < 10005; index++) {
+    prefs.addSolved(String(index).padStart(5, '0'));
+  }
+
+  const ids = [...prefs.solved()];
+  assert.equal(ids.length, 10000, 'the list grew past its limit');
+  assert.equal(ids[0], '00005', 'the oldest ids are the ones that go');
+  assert.equal(ids[ids.length - 1], '10004');
+});
+
+test('A refused solved list costs a mark, not a puzzle', () => {
+  const refusal = {
+    getItem() {
+      throw new Error('The operation is insecure.');
+    },
+    setItem() {
+      throw new Error('The operation is insecure.');
+    },
+  };
+  const prefs = shim(refusal);
+
+  assert.deepEqual([...prefs.solved()], []);
+  assert.doesNotThrow(() => prefs.addSolved('0LkeS'));
+});
+
 test('The page loads the shim', () => {
   // Without this line nothing is ever remembered, and every other test here would still
   // pass, because they run the file rather than the page.
