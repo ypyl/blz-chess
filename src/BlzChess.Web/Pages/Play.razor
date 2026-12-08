@@ -4,6 +4,7 @@
 @inject IEngine Engine
 @inject IJSRuntime JS
 @inject LevelPreference LevelPreference
+@inject SolvedPuzzles SolvedPuzzles
 
 <PageTitle>BlzChess</PageTitle>
 
@@ -193,6 +194,12 @@
        its height whether or not it holds anything, so turning the marks on cannot move the
        board: the shell is centred, and a row that appeared would push it up. *@
     <p class="legend">
+        @if (_puzzling && _desk is { BandFinished: true })
+        {
+            @* The row is reserved and empty on a puzzle board, so this costs no room: a band
+               that has been finished must not look like one that has not been started. *@
+            <span class="legend-item">Every puzzle at this level is solved.</span>
+        }
         @if (!_puzzling && _flow.Marks)
         {
             <span class="visually-hidden">A mark on a square says how good that move was:</span>
@@ -421,7 +428,7 @@
     /// a reload does; turning back starts a fresh one at the level that was in play, not at the
     /// band the puzzles were being picked by.
     /// </summary>
-    private void TogglePuzzles()
+    private async Task TogglePuzzles()
     {
         _boardToken++;
         ClearSelection();
@@ -440,6 +447,11 @@
         }
 
         _levelInPlay = _flow.Level;
+
+        // What has been solved is read once, the first time the puzzles are opened: a visit
+        // that only plays chess never touches the key.
+        await SolvedPuzzles.LoadAsync();
+
         _puzzling = true;
         OpenDesk()?.Open(_levelInPlay);
     }
@@ -457,7 +469,7 @@
 
         try
         {
-            _desk = new PuzzleDesk(PuzzleBook.FromCsv(PuzzleData.Csv()));
+            _desk = new PuzzleDesk(PuzzleBook.FromCsv(PuzzleData.Csv()), SolvedPuzzles.Ids);
             return _desk;
         }
         catch (Exception)
@@ -634,9 +646,17 @@
                 return false;
             }
 
-            _puzzleSays = run.Play(move) == PuzzleOutcome.NotTheMove
-                ? "Not that move. Look again."
-                : null;
+            var outcome = run.Play(move);
+            _puzzleSays = outcome == PuzzleOutcome.NotTheMove ? "Not that move. Look again." : null;
+
+            if (outcome == PuzzleOutcome.Solved)
+            {
+                // Two halves of one mark: the desk decides what comes next, the browser keeps
+                // it for the next visit.
+                _desk!.MarkSolved(run.Puzzle.Id);
+                await SolvedPuzzles.RememberAsync(run.Puzzle.Id);
+            }
+
             ClearSelection();
             return true;
         }

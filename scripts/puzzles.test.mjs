@@ -32,13 +32,21 @@ test("One control turns the board into a puzzle", () => {
 });
 
 test("Turning to puzzles ends the game in progress", () => {
-  const toggle = between("private void TogglePuzzles()", "private PuzzleDesk? OpenDesk()");
+  const toggle = between("private async Task TogglePuzzles()", "private PuzzleDesk? OpenDesk()");
 
   // Leaving the puzzles builds a game from scratch, so the one that was in progress is gone
   // rather than paused, and the desk keeps nothing either.
   assert.match(toggle, /_desk\?\.Close\(\)/, "leaving the puzzles keeps the desk");
   assert.match(toggle, /_flow = new GameFlow\(Engine, _levelInPlay\)/, "leaving the puzzles does not start a fresh game");
   assert.doesNotMatch(toggle, /_flow\.Restart\(\)/, "a restart would keep the game in progress");
+});
+
+test("The solved puzzles are kept in the browser and nowhere else", () => {
+  // Every keep goes through the shim: the page itself never touches localStorage, so there is
+  // one place where a refusal is handled and one place a test has to hold.
+  assert.doesNotMatch(page, /localStorage/, "the page reads or writes storage itself");
+  assert.match(page, /await SolvedPuzzles\.RememberAsync\(run\.Puzzle\.Id\)/, "a solved puzzle is not remembered");
+  assert.match(page, /await SolvedPuzzles\.LoadAsync\(\)/, "the solved puzzles are never read");
 });
 
 test("The band is not remembered", () => {

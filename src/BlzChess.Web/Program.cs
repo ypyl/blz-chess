@@ -13,6 +13,7 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 // not download the wasm again.
 builder.Services.AddSingleton<IEngine, StockfishEngine>();
 builder.Services.AddSingleton<LevelPreference>();
+builder.Services.AddSingleton<SolvedPuzzles>();
 
 var host = builder.Build();
 

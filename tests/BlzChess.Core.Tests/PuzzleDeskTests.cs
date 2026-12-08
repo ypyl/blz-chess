@@ -70,4 +70,61 @@ public class PuzzleDeskTests
 
         Assert.Null(desk.Run);
     }
+
+    [Fact(DisplayName = "A solved puzzle is not offered again")]
+    public void ASolvedPuzzleIsNotOfferedAgain()
+    {
+        var book = PuzzleSlice.Shipped();
+        var first = book.InBand(Level.All[0])[0];
+        var desk = new PuzzleDesk(book, solved: [first.Id], pick: _ => 0);
+
+        var run = desk.Open(Level.All[0]);
+
+        Assert.NotNull(run);
+        Assert.NotEqual(first.Id, run!.Puzzle.Id);
+        Assert.False(desk.BandFinished);
+    }
+
+    [Fact(DisplayName = "The last puzzle of a band says the band is finished")]
+    public void TheLastPuzzleOfABandSaysTheBandIsFinished()
+    {
+        var book = PuzzleSlice.Book(PuzzleSlice.MateInOne, PuzzleSlice.FourMoves);
+        var desk = new PuzzleDesk(book, solved: ["0LkeS"], pick: _ => 0);
+
+        var run = desk.Open(Level.All[0]);
+
+        Assert.NotNull(run);
+        Assert.Equal("04YLh", run!.Puzzle.Id);
+        Assert.False(desk.BandFinished);
+
+        desk.MarkSolved("04YLh");
+
+        Assert.True(desk.BandFinished);
+    }
+
+    [Fact(DisplayName = "A finished band still offers its puzzles")]
+    public void AFinishedBandStillOffersItsPuzzles()
+    {
+        var book = PuzzleSlice.Book(PuzzleSlice.MateInOne, PuzzleSlice.FourMoves);
+        var desk = new PuzzleDesk(book, solved: ["0LkeS", "04YLh"], pick: _ => 0);
+
+        var run = desk.Open(Level.All[0]);
+
+        Assert.NotNull(run);
+        Assert.True(desk.BandFinished);
+    }
+
+    [Fact]
+    public void TheDeskAlreadyKnowsWhichPuzzlesAreSolved()
+    {
+        // A finished band offers its puzzles again, and the desk can say that the one on the
+        // board was solved before.
+        var book = PuzzleSlice.Book(PuzzleSlice.MateInOne, PuzzleSlice.FourMoves);
+        var desk = new PuzzleDesk(book, solved: ["0LkeS", "04YLh"], pick: _ => 0);
+
+        desk.Open(Level.All[0]);
+
+        Assert.True(desk.RunWasSolved);
+        Assert.True(desk.BandFinished);
+    }
 }
