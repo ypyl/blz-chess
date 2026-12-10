@@ -722,6 +722,11 @@
     /// The piece is in the air once the pointer has gone far enough to mean it. Its legal
     /// destinations appear the way a click shows them.
     /// </summary>
+    /// <remarks>
+    /// No render is asked for here on purpose: a pointer event re-renders when the handler
+    /// returns, and a drag is one event per frame. Asking as well would be work the framework
+    /// is already doing.
+    /// </remarks>
     private async Task OnPointerMoveAsync(PointerEventArgs args)
     {
         if (_dragFrom == Squares.None || args.PointerId != _dragPointerId)
@@ -745,15 +750,23 @@
             // Capture now, not on the press: a captured pointer sends the click that
             // follows a tap to the board instead of the square, which would take
             // tap-to-move away. By here the press is a drag and there is no click to lose.
-            await JS.InvokeVoidAsync("blzPointer.capture", _board, _dragPointerId);
-            _captured = true;
+            try
+            {
+                await JS.InvokeVoidAsync("blzPointer.capture", _board, _dragPointerId);
+                _captured = true;
+            }
+            catch (Exception ex) when (ex is JSException or InvalidOperationException)
+            {
+                // A browser that will not capture the pointer still drags: the piece follows
+                // it, and the click that follows the gesture is the only thing that changes.
+                _captured = false;
+            }
 
             _dragging = true;
             Select(_dragFrom);
         }
 
         FollowPointer(args);
-        StateHasChanged();
     }
 
     private async Task OnPointerUpAsync(PointerEventArgs args)
@@ -798,10 +811,18 @@
 
     private async Task MeasureBoardAsync()
     {
-        var box = await JS.InvokeAsync<BoardBox>("blzPointer.rect", _board);
-        _boardLeft = box.Left;
-        _boardTop = box.Top;
-        _boardSide = box.Width;
+        try
+        {
+            var box = await JS.InvokeAsync<BoardBox>("blzPointer.rect", _board);
+            _boardLeft = box.Left;
+            _boardTop = box.Top;
+            _boardSide = box.Width;
+        }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException)
+        {
+            // The last measurement stands. A piece drawn a little off is better than a board
+            // that stops answering a drag.
+        }
     }
 
     private void FollowPointer(PointerEventArgs args)
@@ -814,7 +835,16 @@
     {
         if (_captured)
         {
-            await JS.InvokeVoidAsync("blzPointer.release", _board, _dragPointerId);
+            try
+            {
+                await JS.InvokeVoidAsync("blzPointer.release", _board, _dragPointerId);
+            }
+            catch (Exception ex) when (ex is JSException or InvalidOperationException)
+            {
+                // A pointer the browser will not release is released by the browser when the
+                // press ends anyway. The board is what must not get stuck, and it does not.
+            }
+
             _captured = false;
         }
 

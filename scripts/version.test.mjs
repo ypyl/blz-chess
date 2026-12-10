@@ -34,12 +34,19 @@ const builtAssembly = () => {
     if (!configuration.isDirectory()) {
       continue;
     }
-    const file = path.join(bin, configuration.name, "net10.0", "BlzChess.Web.dll");
-    try {
-      candidates.push({ file, written: statSync(file).mtimeMs });
-    } catch {
-      // A configuration that has never been built has no assembly, which is not a failure
-      // of this check: another one has.
+    // The target framework names itself, and it moves with the SDK, so it is read rather
+    // than written down: a check that names one fails the day the project moves to the next.
+    for (const framework of readdirSync(path.join(bin, configuration.name), { withFileTypes: true })) {
+      if (!framework.isDirectory()) {
+        continue;
+      }
+      const file = path.join(bin, configuration.name, framework.name, "BlzChess.Web.dll");
+      try {
+        candidates.push({ file, written: statSync(file).mtimeMs });
+      } catch {
+        // A framework that was never built has no assembly, which is not a failure of this
+        // check: another one does.
+      }
     }
   }
   candidates.sort((left, right) => right.written - left.written);

@@ -33,7 +33,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   subgraph browser["Browser tab"]
-    ui["Container: Blazor WebAssembly app<br/>.NET 10, PWA"]
+    ui["Container: Blazor WebAssembly app<br/>.NET 11, PWA"]
     rules["Container: BlzChess.Core<br/>chess rules library"]
     engine["Container: Stockfish wasm<br/>Web Worker, UCI over postMessage"]
     storage[("Store: service worker cache<br/>app assets, engine build")]
@@ -76,8 +76,8 @@ flowchart LR
 
 | Container | Responsibility | Path | Technology |
 |---|---|---|---|
-| Blazor WebAssembly app | the UI, routing, install, and the game session | `src/BlzChess.Web` | Blazor WebAssembly standalone, .NET 10, PWA service worker |
-| BlzChess.Core | board state and chess rules; no UI, no browser | `src/BlzChess.Core` | C# class library, `net10.0` |
+| Blazor WebAssembly app | the UI, routing, install, and the game session | `src/BlzChess.Web` | Blazor WebAssembly standalone, .NET 11, PWA service worker |
+| BlzChess.Core | board state and chess rules; no UI, no browser | `src/BlzChess.Core` | C# class library, `net11.0` |
 | Stockfish wasm | chooses the opponent's move | `src/BlzChess.Web/wwwroot/engine` | Stockfish 19 compiled to WebAssembly, lite network, single-threaded, in a Web Worker |
 | Service worker cache | makes a repeat visit and offline play work | `src/BlzChess.Web/wwwroot/service-worker.published.js` | browser Cache Storage |
 | CI | builds and tests every push | `.github/workflows/ci.yml` | GitHub Actions, `ubuntu-latest` |
