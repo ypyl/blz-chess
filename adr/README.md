@@ -14,6 +14,7 @@ the old one Superseded.
 | [0003](0003-openspec-skills-are-the-clis.md) | The OpenSpec skills are the CLI's, and nothing pins its version | Accepted |
 | [0004](0004-puzzles-are-a-second-thing.md) | Puzzles are a second thing this app does | Accepted |
 | [0005](0005-remember-solved-puzzles.md) | The browser remembers which puzzles were solved | Accepted |
+| [0007](0007-dotnet-11.md) | The app moves from .NET 10 to .NET 11 | Accepted |
 
 ## Adding a decision
 
