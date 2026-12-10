@@ -23,9 +23,13 @@
   </ItemGroup>
 
   <!-- The slice the app ships, so the tests hold the real file to the rules rather than a
-       fixture written to pass. -->
+       fixture written to pass. It covers the carried set; the sets published beside it are
+       embedded under their own names, so a file a player can be served is held to the same
+       rules and to the name the page builds for it. -->
   <ItemGroup>
     <EmbeddedResource Include="..\..\src\BlzChess.Web\Data\puzzles.csv" LogicalName="puzzles.csv" />
+    <EmbeddedResource Include="..\..\src\BlzChess.Web\wwwroot\puzzles\*.csv"
+                      LogicalName="puzzles/%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

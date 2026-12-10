@@ -16,6 +16,11 @@ are in `AGENTS.md` under **Versions and changelog**.
 
 ### Added
 
+- A puzzle level no longer runs out. Each level holds five sets of three hundred puzzles: the app
+  carries the first, and when you have solved it, asking for another brings the next one in from
+  the same site, with nothing about you in the request. Offline, the page says another set needs a
+  connection and the puzzles you have keep working.
+
 - The puzzles you solve are remembered in your browser, and a solved puzzle is not offered
   again until you have solved its whole level. When a level is finished, the page says so, and
   its puzzles stay available. It is a mark, not a score: no count, no streak, and nothing

@@ -50,7 +50,7 @@ flowchart LR
   engine -->|"Best move, UCI"| ui
   ui -->|"Caches assets, HTTP fetch"| storage
   actions -->|"Publishes static files, HTTPS"| pages
-  pages -->|"Serves the app, HTTPS"| ui
+  pages -->|"Serves the app and its puzzle sets, HTTPS"| ui
 
   classDef person fill:#08427B,color:#fff,stroke:#052E56
   classDef container fill:#438DD5,color:#fff,stroke:#2E6295

@@ -1,19 +1,20 @@
 #!/usr/bin/env node
-// Builds the puzzle slice the app carries from the published Lichess dump.
+// Builds the puzzle sets the app carries or serves from the published Lichess dump.
 //
-//   node scripts/build-puzzles.mjs [--from <lichess_db_puzzle.csv.zst>] [--to <out.csv>]
+//   node scripts/build-puzzles.mjs [--from <lichess_db_puzzle.csv.zst>] [--to <out.csv>] [--sets N]
 //
-// The dump is CC0 and about 311 MB compressed; the slice it writes is a few hundred
-// kilobytes and is committed, because the app loads nothing from anyone else's host and has
-// no server to refresh a cache. The rules are here so the slice is reproducible: the same
-// dump always produces the same file.
+// The dump is CC0 and about 311 MB compressed. Set 1 is the slice the app carries, a few hundred
+// kilobytes committed because the app loads nothing from anyone else's host and has no server to
+// refresh a cache. Sets 2 and up are written beside it, into the site's own files, and the page
+// asks for one only when a player has finished a level. The rules are here so both are
+// reproducible: the same dump and the same set count always produce the same bytes.
 //
 // A row is kept when it is a good puzzle of a length a person will sit through, the solver is
 // White (this app has one board orientation), and it falls in one of the six bands the level
-// names stand for. The best-liked rows of each band are taken, then each band is written from
-// its easiest puzzle to its hardest, so walking a band gets harder as you go.
+// names stand for. The best-liked rows of each band are taken, cut into sets, and each set is
+// written from its easiest puzzle to its hardest, so walking a band gets harder as you go.
 
-import { openSync, readSync, closeSync, writeFileSync, statSync } from 'node:fs';
+import { openSync, readSync, closeSync, writeFileSync, statSync, mkdirSync, rmSync } from 'node:fs';
 import { zstdDecompressSync } from 'node:zlib';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,6 +29,15 @@ const option = (name, fallback) => {
 
 const from = option('from', path.join(ROOT, '.tmp', 'lichess_db_puzzle.csv.zst'));
 const to = option('to', path.join(ROOT, 'src', 'BlzChess.Web', 'Data', 'puzzles.csv'));
+const setsOf = (text) => {
+  const count = Number(text);
+  // Must match PuzzleSets.Most in BlzChess.Core: a level cannot hold more sets than the app reads.
+  if (!Number.isInteger(count) || count < 1 || count > 16) {
+    throw new Error(`--sets takes a whole number from 1 to 16, not ${text}`);
+  }
+  return count;
+};
+const sets = setsOf(option('sets', '1'));
 
 // Must match PuzzleBands in BlzChess.Core: the app's test holds the slice to that table.
 const BANDS = [
@@ -43,6 +53,11 @@ const PER_BAND = 300;
 const MIN_POPULARITY = 90;
 const MIN_PLAYS = 500;
 const MAX_PLAYER_MOVES = 4;
+
+// Where sets 2 and up are written, and the name each level goes by there. The slug must match
+// PuzzleSets.Slug in BlzChess.Core, and a test compares the two tables.
+const PACKS = option('packs', path.join(ROOT, 'src', 'BlzChess.Web', 'wwwroot', 'puzzles'));
+const slug = (name) => name.toLowerCase().replace(/ /g, '-');
 
 /* ---------- reading the dump ---------- */
 
@@ -137,24 +152,57 @@ for (const line of dumpRows(from)) {
   if (band < 0) continue;
 
   kept[band].push({ id, fen, moves, rating: rated, themes, popularity: liked });
-  if (kept[band].length > PER_BAND * 8) {
+  // Enough for the sets asked for, and never less than the eight the build used to hold.
+  if (kept[band].length > PER_BAND * Math.max(sets, 8)) {
     kept[band].sort(byPopularity);
-    kept[band].length = PER_BAND;
+    kept[band].length = PER_BAND * Math.max(sets, 8);
   }
 }
 
 const out = ['id,fen,moves,rating,themes'];
+const packs = [];
 const counts = [];
 for (let band = 0; band < BANDS.length; band++) {
-  const best = kept[band].sort(byPopularity).slice(0, PER_BAND).sort(byRating);
-  counts.push(`${BANDS[band].name}: ${best.length}`);
-  for (const row of best) {
-    out.push([row.id, row.fen, row.moves, row.rating, row.themes].join(','));
+  // The best-liked rows of the band, cut into sets of equal size. The first set is the one the app
+  // carries, so it is written where it has always been; the rest go beside the site.
+  const chosen = kept[band].sort(byPopularity).slice(0, PER_BAND * sets);
+  const written = [];
+  let carried = 0;
+  for (let at = 0; at < chosen.length; at += PER_BAND) {
+    const set = at / PER_BAND + 1;
+    const rows = chosen.slice(at, at + PER_BAND);
+    // A set is 300 puzzles or it is not a set: a short last chunk would make the count the page
+    // reads from the solved ids wrong, so the complete sets are the ones that ship.
+    if (rows.length < PER_BAND && set > 1) continue;
+
+    const lines = rows.sort(byRating).map((row) =>
+      [row.id, row.fen, row.moves, row.rating, row.themes].join(','));
+    if (set === 1) {
+      out.push(...lines);
+      carried = lines.length;
+    } else {
+      packs.push({ file: path.join(PACKS, `${slug(BANDS[band].name)}-set${String(set).padStart(2, '0')}.csv`), lines });
+    }
+    written.push(set);
   }
+  counts.push(`${BANDS[band].name}: ${carried} carried, sets ${written.join(',')}`);
 }
 
 writeFileSync(to, `${out.join('\n')}\n`, 'utf8');
 
+// A rebuild writes the site's sets as a whole: a set left over from a larger build would be a
+// level that offers puzzles a release did not mean to publish.
+rmSync(PACKS, { recursive: true, force: true });
+if (packs.length > 0) {
+  mkdirSync(PACKS, { recursive: true });
+  for (const pack of packs) {
+    writeFileSync(pack.file, `id,fen,moves,rating,themes\n${pack.lines.join('\n')}\n`, 'utf8');
+  }
+}
+
 console.log(`read ${rows} rows`);
 for (const line of counts) console.log(`  ${line}`);
 console.log(`wrote ${out.length - 1} puzzles to ${path.relative(ROOT, to).split(path.sep).join('/')}`);
+console.log(packs.length === 0
+  ? 'wrote no further sets'
+  : `wrote ${packs.length} further sets to ${path.relative(ROOT, PACKS).split(path.sep).join('/')}`);

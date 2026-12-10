@@ -15,6 +15,11 @@ builder.Services.AddSingleton<IEngine, StockfishEngine>();
 builder.Services.AddSingleton<LevelPreference>();
 builder.Services.AddSingleton<SolvedPuzzles>();
 
+// The page asks this address for the puzzle sets a release published beyond the one it
+// carries, and for nothing else. The base is the shell's own, so the request follows the app
+// to any host and any sub-path without a constant in the source.
+builder.Services.AddScoped(_ => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
+
 var host = builder.Build();
 
 // The level is read before the page exists, so the first render of the board is already at

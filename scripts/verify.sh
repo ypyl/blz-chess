@@ -78,6 +78,17 @@ else
 '
 fi
 
+# The sets a release publishes beside the app are chunked by the same build script that writes the
+# one the app carries. A set is 300 puzzles or it is not published, and that is arithmetic the page
+# depends on, so it is held here rather than trusted.
+if command -v node >/dev/null 2>&1 && [[ -f scripts/puzzle-sets.test.mjs ]]; then
+  run "Published sets" "node --test scripts/puzzle-sets.test.mjs"
+else
+  printf '
+==> Published sets: node or scripts/puzzle-sets.test.mjs is missing, skipped
+'
+fi
+
 # The page draws a game on its first render, so the value it draws from has to exist before
 # the component is built. An initialization that waits renders once without a game, which is
 # an unhandled error on the deployed site rather than a placeholder, and `dotnet run` cannot

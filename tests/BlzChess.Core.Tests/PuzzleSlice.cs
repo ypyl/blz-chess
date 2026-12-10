@@ -3,8 +3,9 @@ using BlzChess.Core;
 namespace BlzChess.Core.Tests;
 
 /// <summary>
-/// The puzzle slice the app ships, as the tests see it: the real file, not a fixture written
-/// to pass. A row that the rules reject is a board that stops in front of a player.
+/// The puzzle sets the app ships, as the tests see them: the file the app carries and the files
+/// served beside it, not fixtures written to pass. A row the rules reject is a board that stops
+/// in front of a player.
 /// </summary>
 internal static class PuzzleSlice
 {
@@ -20,8 +21,20 @@ internal static class PuzzleSlice
 
     public const string Header = "id,fen,moves,rating,themes";
 
+    /// <summary>One set served beside the app: the name the page would ask for, and what is in it.</summary>
+    public sealed record Pack(string Name, PuzzleBook Book)
+    {
+        /// <summary>The level and the set number the name claims, read the way the page builds it.</summary>
+        public (Level Level, int Set) Place => PlaceOf(Name);
+    }
+
     public static PuzzleBook Book(params string[] rows) =>
         PuzzleBook.FromCsv(string.Join('\n', [Header, .. rows]));
+
+    /// <summary>The mate in one with another id and rating, so a test can build a band of several puzzles.</summary>
+    public static string Row(string id, int rating) =>
+        MateInOne.Replace("0LkeS", id, StringComparison.Ordinal)
+                 .Replace(",399,", $",{rating},", StringComparison.Ordinal);
 
     public static string Csv()
     {
@@ -32,4 +45,43 @@ internal static class PuzzleSlice
     }
 
     public static PuzzleBook Shipped() => PuzzleBook.FromCsv(Csv());
+
+    /// <summary>Every set the release publishes beside the app, in the order the names sort.</summary>
+    public static IReadOnlyList<Pack> Packs()
+    {
+        var assembly = typeof(PuzzleSlice).Assembly;
+        return
+        [
+            .. assembly.GetManifestResourceNames()
+                .Where(name => name.StartsWith("puzzles/", StringComparison.Ordinal))
+                .Order(StringComparer.Ordinal)
+                .Select(name => new Pack(name, PuzzleBook.FromCsv(Text(assembly, name)))),
+        ];
+    }
+
+    /// <summary>
+    /// The level and set a file name names. A name the page would never build throws, which is
+    /// how the packs are held to the rule that built them.
+    /// </summary>
+    public static (Level Level, int Set) PlaceOf(string name)
+    {
+        var file = name["puzzles/".Length..^".csv".Length];
+        var at = file.LastIndexOf("-set", StringComparison.Ordinal);
+        if (at < 0)
+        {
+            throw new ArgumentException($"{name} is not named for a level and a set", nameof(name));
+        }
+
+        var slug = file[..at];
+        var level = Level.All.Single(one => PuzzleSets.Slug(one) == slug);
+        return (level, int.Parse(file[(at + 4)..]));
+    }
+
+    private static string Text(System.Reflection.Assembly assembly, string name)
+    {
+        using var stream = assembly.GetManifestResourceStream(name)
+            ?? throw new InvalidOperationException($"The set {name} is not embedded in the test assembly.");
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
+    }
 }
