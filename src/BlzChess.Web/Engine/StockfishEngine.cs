@@ -35,11 +35,20 @@ public sealed class StockfishEngine : IEngine, IAsyncDisposable
         }
 
         var module = await ModuleAsync(cancellationToken).ConfigureAwait(false);
-        var answer = await module
-            .InvokeAsync<JsonElement?>("search", cancellationToken, fen, level.SkillLevel, level.Depth, level.MoveTimeMs)
-            .ConfigureAwait(false);
+        try
+        {
+            var answer = await module
+                .InvokeAsync<JsonElement?>("search", cancellationToken, fen, level.SkillLevel, level.Depth, level.MoveTimeMs)
+                .ConfigureAwait(false);
 
-        return ToAnswer(answer);
+            return ToAnswer(answer);
+        }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException)
+        {
+            // An engine that cannot answer is an engine with no answer, which this interface
+            // already has a word for: the caller plays a legal move and the game goes on.
+            return null;
+        }
     }
 
     public async ValueTask DisposeAsync()
@@ -97,8 +106,18 @@ public sealed class StockfishEngine : IEngine, IAsyncDisposable
             return _module;
         }
 
-        _module = await _js.InvokeAsync<IJSObjectReference>("import", cancellationToken, "./engine/engine.js")
-            .ConfigureAwait(false);
+        try
+        {
+            _module = await _js.InvokeAsync<IJSObjectReference>("import", cancellationToken, "./engine/engine.js")
+                .ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException)
+        {
+            // The engine is part of the app, so a browser that will not load it cannot be played
+            // against. Saying that is better than starting a game with half an opponent.
+            throw new InvalidOperationException("The engine could not be loaded.", ex);
+        }
+
         return _module;
     }
 }

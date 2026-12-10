@@ -44,7 +44,7 @@ ships: see [`openspec/specs/`](openspec/specs) for what the product promises and
 
 ## Run it
 
-Needs the .NET 10 SDK. The pinned version is in `global.json`.
+Needs the .NET 11 SDK. The pinned version is in `global.json`.
 
 ```bash
 dotnet run --project src/BlzChess.Web

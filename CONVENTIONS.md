@@ -23,6 +23,10 @@ No logging in `BlzChess.Core`: no console, no `ILogger`, no I/O. The web app log
 to the browser console through `ILogger`, and never logs a position, a move list,
 or anything else it would be embarrassing to see in a screen share.
 
+Every JavaScript interop call is guarded. A browser can refuse a call, and the page
+has to keep working: `BL0016` makes an unguarded call a build error, and `BL0012`
+makes a render that the framework already does one too.
+
 ## What the page knows before it draws
 
 A page reads everything it draws from before it renders, at startup, and builds its

@@ -607,10 +607,10 @@ and names the agent may assume: a value that is missing is a question for the
 human, not a guess.
 
 - Product slug: blz-chess
-- Stack: C# on .NET 10; Blazor WebAssembly standalone app (PWA); a chess rules
+- Stack: C# on .NET 11; Blazor WebAssembly standalone app (PWA); a chess rules
   class library with no UI dependency; Stockfish compiled to WebAssembly as the
   opponent; static hosting on GitHub Pages; GitHub Actions for CI and deploy
-- Toolchain: .NET SDK 10.0.402 pinned exactly by `global.json` (`rollForward:
+- Toolchain: .NET SDK 11.0.101 pinned exactly by `global.json` (`rollForward:
   disable`) and installed from that file in CI, because the SDK patch decides
   the ILLink version the lock files record;
   NuGet with `packages.lock.json` for `Core` and the tests and `--locked-mode`
@@ -624,7 +624,7 @@ human, not a guess.
 - Test: dotnet test --no-build
 - Run: dotnet run --project src/BlzChess.Web
 - Repository checks: bash scripts/verify.sh (invariants, gate tests, then lint,
-  build, and test above). Needs Node 22 or newer and the .NET 10 SDK
+  build, and test above). Needs Node 22 or newer and the .NET 11 SDK
 - Secrets: none. The app carries no keys and no `.env` file exists; the deploy
   workflow uses the repository's `GITHUB_TOKEN` and a Pages `id-token` scoped to
   that job, nothing else
