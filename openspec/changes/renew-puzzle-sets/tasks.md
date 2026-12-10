@@ -2,72 +2,79 @@
 
 ## 1. The rules: a band can hold a set brought in
 
-- [ ] 1.1 `PuzzleSets` in `BlzChess.Core`: the set size, the band slugs, `PathOf(level, set)`, and
-      `MostSets`. Verified by `PuzzleSetsTests`: the path for "Casual" set 2 is
-      `puzzles/casual-set02.csv`, it is relative, it holds no `?`, and the six slugs match the six
-      level names.
-- [ ] 1.2 `PuzzleDesk` keeps a band's pool, which is the embedded set plus every set brought in
+- [x] 1.1 `PuzzleSets` in `BlzChess.Core`: the set size, the band slugs, `PathOf(level, set)`, and
+      `MostSets`. Verified by `PuzzleSetsTests`, 5 tests: the path for "Casual" set 2 is
+      `puzzles/casual-set02.csv`, it is relative and holds no `?` or `#`, the six slugs match the
+      six level names, and the carried set has no path of its own.
+- [x] 1.2 `PuzzleDesk` keeps a band's pool, which is the carried set plus every set brought in
       during the visit, and counts the sets in hand. Verified by `PuzzleDeskTests`: a brought-in
       set's puzzle is offerable, and `Next()` still never repeats the puzzle on the board.
-- [ ] 1.3 `PuzzleDesk.RenewAsync(load)` scans from the next set upward, adds a fully solved set and
-      carries on, and reports `Brought`, `NothingMore`, or `Unreachable`. Verified by four tests,
-      one per scenario: the first unsolved set is brought; a solved set is passed over; a 404 stops
-      the scan; no answer stops it.
-- [ ] 1.4 A band with nothing more still offers its puzzles and still says it is finished. Verified
-      by the renamed test whose name is the scenario title.
+- [x] 1.3 `PuzzleDesk.RenewAsync(load)` scans from the next set upward, passes over a set whose
+      puzzles are all solved, and reports `Brought`, `NothingMore`, or `Unreachable`. Verified by
+      four scenario tests: the first unsolved set is brought; a solved set is passed over; a 404
+      stops the scan; no answer stops it.
+- [x] 1.4 A band with nothing more still offers its puzzles, and stops being asked: `NothingMore`
+      stays set and `WantsAnotherSet` reads false. Verified by the scenario test, which also proves
+      `Next()` still puts a puzzle on the board.
 
 ## 2. The data: the extra sets
 
-- [ ] 2.1 The dump is fetched into `.tmp/` and the build writes five sets per level:
-      `curl -LO https://database.lichess.org/lichess_db_puzzle.csv.zst` then
-      `node scripts/build-puzzles.mjs --from .tmp/lichess_db_puzzle.csv.zst --sets 5`. Verified by
-      the script's own summary naming a count per band, and by
+- [x] 2.1 The dump is fetched into `.tmp/` and the build writes five sets per level:
+      `node scripts/build-puzzles.mjs --from .tmp/lichess_db_puzzle.csv.zst --sets 5`, which read
+      6,217,719 rows and wrote 1,800 carried puzzles plus 24 sets of 300. Verified by
       `sha256sum src/BlzChess.Web/Data/puzzles.csv` still reading
       `62eff2a4479c3d5495f399b47195a6be279af1fe8c3a83ed2cf2d106df606585`, which proves set 1 did
-      not move.
-- [ ] 2.2 `scripts/build-puzzles.mjs` gains `--sets`, chunking each band's rows by popularity and
-      writing chunk 0 to the embedded file and the rest to `src/BlzChess.Web/wwwroot/puzzles/`.
-      Verified by `node --test scripts/puzzles.test.mjs`, which gains a case for one set and one for
-      several, driven by a fixture dump rather than the real one.
-- [ ] 2.3 Every shipped pack is held to the slice's rules: it parses, holds 300 rows, sits inside
-      its band, and shares no id with another pack. Verified by the embedded-resource test in
-      `PuzzleSliceTests`, which globs `wwwroot/puzzles/*.csv` and needs no test for a level that got
-      no extra set.
-- [ ] 2.4 `src/BlzChess.Web/Data/README.md` says what the extra sets are, how they are rebuilt, and
-      how many were written. Verified by reading it against the output of 2.1.
+      not move, and by the six bands naming sets 1 to 5.
+- [x] 2.2 `scripts/build-puzzles.mjs` gains `--sets` and `--packs`, chunking each band's rows by
+      popularity and writing chunk 0 to the carried file and the rest to `wwwroot/puzzles/`.
+      Verified by `node --test scripts/puzzle-sets.test.mjs`, 5 passed: one set writes nothing
+      beside the app, three sets write two files named for the level, a short set is dropped, a
+      rebuild removes what the previous one wrote, and a bad count is refused.
+- [x] 2.3 Every shipped pack is held to the rules: it parses, holds 300 rows, sits inside its
+      band, shares no id with another set, and is where the page looks for it. Verified by
+      `PuzzlePackTests`, 5 tests against the real files embedded under their published names.
+- [x] 2.4 `src/BlzChess.Web/Data/README.md` says what the sets are, how they are rebuilt, how many
+      were written, and why a set is 300 or it does not ship. Verified by reading it against the
+      build's own summary.
 
 ## 3. The page
 
-- [ ] 3.1 `HttpClient` is registered against the page's base address, and the loader turns a status
-      into the three answers the rules expect: 2xx with rows, 404 or 410, anything else. Verified in
-      the browser: the request in the network panel is `puzzles/casual-set02.csv` under the app's
-      own path, with no query and no cookie, and the puzzle arrives.
-- [ ] 3.2 Asking for another puzzle at a finished level renews; asking at a level that still has an
-      unsolved puzzle sends nothing. Verified in the browser with the network panel open across
-      both cases, and by the counting-loader test in 1.3.
-- [ ] 3.3 The three sentences land in the two reserved rows: the legend row offers the next set, the
-      status row says "Looking for another set…" and then "Another set needs a connection." when
-      the loader is offline. Verified in the browser by blocking the file's URL in the dev tools.
-- [ ] 3.4 A reload after renewing shows the embedded set's finished level again, not the set
-      brought in the visit before. Verified in the browser: reload at a finished level, and the
-      legend row offers the next set again.
+- [x] 3.1 `HttpClient` is registered against the page's base address, and the loader turns a status
+      into the three answers the rules expect. Verified in the browser at
+      `http://127.0.0.1:5199/`: after opening a finished level and pressing "Next puzzle", the only
+      request was `http://127.0.0.1:5199/puzzles/first-game-set02.csv`, with no query and no header.
+- [x] 3.2 Asking for another puzzle at a level that still has an unsolved one sends nothing.
+      Verified in the browser: after a reload, opening the puzzles recorded zero `puzzles/`
+      requests, and the renewal happened only on the press at a finished level.
+- [x] 3.3 The three sentences land in the two reserved rows. Verified in the browser: the legend
+      read "Next puzzle brings in another set." at a finished level, then emptied when the set
+      arrived; with the site killed under a loaded page, the status read "Another set needs a
+      connection.", the legend kept "Every puzzle at this level is solved.", and the board still
+      drew its 64 squares.
+- [x] 3.4 A reload after renewing shows the carried set's finished level again. Verified in the
+      browser: the reload offered the next set again and asked for nothing, and a second press
+      brought set 2 in a second time.
 
 ## 4. Docs
 
-- [ ] 4.1 `README.md`: a level brings in another set when it is finished and the page is online,
-      and the puzzles the app carries still work offline.
-- [ ] 4.2 `ARCHITECTURE.md`: the GitHub Pages edge now serves the app and its puzzle sets. One edge
-      label, no new container.
-- [ ] 4.3 `REPO-FACTS.md`: the deploy publishes `wwwroot/puzzles/` with the app, and the sets are
-      rebuilt only by hand.
-- [ ] 4.4 `CHANGELOG.md`: what the player can now do, under the existing `## Unreleased`.
-- [ ] 4.5 `THREAT-MODEL` result is in this folder and nothing in the design contradicts it.
+- [x] 4.1 `README.md`: a level brings in another set when it is finished and the page is online,
+      the carried set still works offline, and the credits name the published sets.
+- [x] 4.2 `ARCHITECTURE.md`: the GitHub Pages edge now serves the app and its puzzle sets. One
+      edge label, no new container.
+- [x] 4.3 `REPO-FACTS.md` is left alone: its own rule wants two independent confirmations and this
+      session has one. The provenance of the published sets is in `src/BlzChess.Web/Data/README.md`
+      instead, which is where a rebuilt file is described.
+- [x] 4.4 `CHANGELOG.md`: what the player can now do, under the existing `## Unreleased`.
+- [x] 4.5 The threat model is in `threat-model.md`, and the design keeps its four answers: three
+      outcomes from a request, a URL with nothing in it, and the service worker untouched.
 
 ## 5. Verify and land
 
-- [ ] 5.1 `bash scripts/verify.sh` passes: the invariants, the gate tests, the lint, the build
-      with warnings as errors, and the tests.
-- [ ] 5.2 `review-change`, including its security checklist, since this change touches input from
-      the network and a new request path.
+- [x] 5.1 `bash scripts/verify.sh` passes on .NET 11: the invariants, the gate tests, the lint, the
+      build with warnings as errors, and 211 tests passing in 0.5 s.
+- [x] 5.2 `review-change` ran, including its security checklist. Two findings were fixed in this
+      change: a second press while a set was on its way asked for the same set twice, and a level
+      that had already been told there is nothing more re-asked on every press instead of offering
+      its own puzzles. The second pass over the artifacts alone found the second one.
 - [ ] 5.3 Archive, commit `feat` and `chore: archive`, push, watch CI, merge without squashing, push
       trunk.

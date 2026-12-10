@@ -11,8 +11,9 @@ on GitHub Pages.
 ## What it is not
 
 Not a chess platform. No ratings, no tournaments, no online play, no accounts, no
-analysis library, and no score kept. The puzzles are a fixed set the app carries,
-not a subscription to someone else's service. If you want chess.com or lichess, use those.
+analysis library, and no score kept. The puzzles are a set the app carries, and a
+finished level asks the app's own address for the next one, not a subscription to
+someone else's service. If you want chess.com or lichess, use those.
 
 ## How a game goes
 
@@ -33,8 +34,13 @@ Press the puzzle piece at the end of the header. The board shows a position with
 side's move already played; find the move the puzzle is about. A move that is not it is
 taken back and the line under the board asks you to look again. Solve it and the page says what
 the idea was, in words. The level list chooses how hard the puzzles are, from "First game" to
-"Expert". A puzzle you have solved is not offered again until you have solved its whole level,
-and then the page says so.
+"Expert". A puzzle you have solved is not offered again until you have solved its whole level.
+
+Each level holds five sets of three hundred puzzles. The first one the app carries, so it works
+with no connection. When you have solved it, the next puzzle asks the address the app came from
+for the next set: it is a plain file on the same site, it says nothing about you, and it is only
+asked for at that moment. Offline, the page says another set needs a connection and the puzzles
+you have keep working. When a level has no sets left, the page says so.
 
 ## Status
 
@@ -100,7 +106,9 @@ The pieces are the Cburnett set from [Lichess](https://github.com/lichess-org/li
 
 The puzzles come from the [Lichess puzzle
 database](https://database.lichess.org/#puzzles), CC0 1.0. The app carries a slice of it,
-1,800 puzzles, committed at `src/BlzChess.Web/Data/puzzles.csv` with its provenance beside it.
+1,800 puzzles, committed at `src/BlzChess.Web/Data/puzzles.csv` with its provenance beside it, and
+serves four further sets per level from `src/BlzChess.Web/wwwroot/puzzles`, which a player asks for
+only after finishing a level.
 
 ## Licence
 
