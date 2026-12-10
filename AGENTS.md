@@ -600,6 +600,12 @@ escalation does not change the routing rules, so it does not need the human.
   interop answered in the same tick there. A change to what the page reads before its first
   render is verified against a published build, not only against `dotnet run`.
 
+- **Framework version.** 2026-12-10: .NET 11 renamed the boot script from
+  `_framework/blazor.webassembly.<hash>.js` to `_framework/dotnet.<hash>.js`. The deploy
+  published a working site and then went red, because its smoke step had the old name written
+  into it. A change to the SDK, the publish pipeline, or what the shell loads is verified
+  against a published build and against the deploy's own smoke before it merges.
+
 ## Project facts
 
 Fill this in the first change, then keep it true. These are the only commands
