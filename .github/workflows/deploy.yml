@@ -126,7 +126,12 @@ jobs:
 
           grep -q "base href=\"${BASE_PATH}\"" <<< "$body"
 
-          asset=$(grep -oE '_framework/blazor\.webassembly\.[a-z0-9]+\.js' <<< "$body" | head -1)
+          # The boot script's name belongs to the SDK, not to this file: .NET 10 named
+          # _framework/blazor.webassembly.<hash>.js, and .NET 11 names
+          # _framework/dotnet.<hash>.js. The name is read out of the shell just fetched, so a
+          # rename is not a red deploy. A shell that names nothing under _framework/ is still a
+          # failure, because a shell that loads no runtime is a page that does nothing.
+          asset=$(grep -oE '_framework/[A-Za-z0-9._-]+\.js' <<< "$body" | head -1)
           test -n "$asset" || { echo "::$error::the shell names no boot script"; exit 1; }
           curl -fsS -o /dev/null "$url${asset}"
           curl -fsS -o /dev/null "${url}manifest.webmanifest"
@@ -136,5 +141,8 @@ jobs:
 
           # One byte of the engine proves the asset a game will fetch is served.
           curl -fsS -r 0-0 -o /dev/null "${url}engine/stockfish-19-lite-single.wasm"
+
+          # A set a finished level asks for is served from the path the page builds for it.
+          curl -fsS -o /dev/null "${url}puzzles/first-game-set02.csv"
 
           echo "smoke passed: $url"
