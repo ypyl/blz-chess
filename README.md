@@ -32,9 +32,10 @@ own browser.
 
 Press the puzzle piece at the end of the header. The board shows a position with the other
 side's move already played; find the move the puzzle is about. A move that is not it is
-taken back and the line under the board asks you to look again. Solve it and the page says what
-the idea was, in words. The level list chooses how hard the puzzles are, from "First game" to
-"Expert". A puzzle you have solved is not offered again until you have solved its whole level.
+taken back and the line under the board asks you to look again. Solve it and the page names the
+idea and explains in a sentence why it works. The level list chooses how hard the puzzles are,
+from "First game" to "Expert". A puzzle you have solved is not offered again until you have
+solved its whole level.
 
 Each level holds five sets of three hundred puzzles. The first one the app carries, so it works
 with no connection. When you have solved it, the next puzzle asks the address the app came from

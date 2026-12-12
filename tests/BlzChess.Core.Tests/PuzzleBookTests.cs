@@ -93,10 +93,14 @@ public class PuzzleBookTests
     }
 
     [Fact]
-    public void EveryPuzzleInTheShippedSliceHasAThemeWithWords()
+    public void EveryPuzzleInTheShippedSliceHasAThemeWithWordsAndAnExplanation()
     {
-        // A solved puzzle that cannot say what it was about would break the page's promise,
-        // so the slice itself is held to it.
-        Assert.All(PuzzleSlice.Shipped().All, puzzle => Assert.NotEqual(string.Empty, PuzzleThemes.Describe(puzzle.Themes)));
+        // A solved puzzle that cannot say what it was about, or why the idea works, would break
+        // the page's promise, so the slice itself is held to both.
+        Assert.All(PuzzleSlice.Shipped().All, puzzle =>
+        {
+            Assert.NotEqual(string.Empty, PuzzleThemes.Describe(puzzle.Themes));
+            Assert.NotEqual(string.Empty, PuzzleThemes.Explain(puzzle.Themes));
+        });
     }
 }

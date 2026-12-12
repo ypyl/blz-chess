@@ -7,6 +7,10 @@ are in `AGENTS.md` under **Versions and changelog**.
 
 ### Changed
 
+- A solved puzzle now explains the idea it was about in one sentence under the board, so a word
+  like "fork" comes with its reason. The status line still names the idea in a few words, and
+  nothing else about puzzles changed.
+
 - The weakest opponent is called "First game" and it helps instead of testing. The
   suggested move is on from the first move, the switch that marks your moves is not
   offered, and when the computer takes a knight or more the line under the board says
