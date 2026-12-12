@@ -203,7 +203,7 @@ a {
    keeps the flexible share of the row and the loading shell can hold the same box. */
 .language-select {
     justify-self: end;
-    width: 8rem;
+    width: 3.5rem;
 }
 
 .ghost {
@@ -648,7 +648,7 @@ a {
 
     .language-select {
         justify-self: end;
-        width: 8rem;
+        width: 3.5rem;
     }
 
     .actions {

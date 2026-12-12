@@ -12,52 +12,13 @@ public static class Languages
     public static IReadOnlyList<Language> All { get; } =
         [Language.English, Language.Russian, Language.Polish];
 
-    /// <summary>The two-letter code the choice is kept under.</summary>
+    /// <summary>The two-letter code the choice is kept under, and the code the compact list shows.</summary>
     public static string Code(this Language language) => language switch
     {
         Language.English => "en",
         Language.Russian => "ru",
         Language.Polish => "pl",
         _ => throw new ArgumentOutOfRangeException(nameof(language), language, "No code for that language"),
-    };
-
-    /// <summary>The language's name in its own words, which is its identity rather than its label.</summary>
-    public static string Name(this Language language) => language switch
-    {
-        Language.English => "English",
-        Language.Russian => "Русский",
-        Language.Polish => "Polski",
-        _ => throw new ArgumentOutOfRangeException(nameof(language), language, "No name for that language"),
-    };
-
-    /// <summary>
-    /// The name of <paramref name="language"/> in the language the page is in. A Russian page
-    /// lists Английский, Русский, Польский, because every word on the page is in the language in
-    /// play; the picker is not an island of other languages.
-    /// </summary>
-    public static string DisplayName(this Language language, Language inLanguage) => inLanguage switch
-    {
-        Language.Russian => language switch
-        {
-            Language.English => "Английский",
-            Language.Russian => "Русский",
-            Language.Polish => "Польский",
-            _ => throw new ArgumentOutOfRangeException(nameof(language), language, "No name for that language"),
-        },
-        Language.Polish => language switch
-        {
-            Language.English => "Angielski",
-            Language.Russian => "Rosyjski",
-            Language.Polish => "Polski",
-            _ => throw new ArgumentOutOfRangeException(nameof(language), language, "No name for that language"),
-        },
-        _ => language switch
-        {
-            Language.English => "English",
-            Language.Russian => "Russian",
-            Language.Polish => "Polish",
-            _ => throw new ArgumentOutOfRangeException(nameof(language), language, "No name for that language"),
-        },
     };
 
     /// <summary>

@@ -48,6 +48,22 @@ test('Changing the language changes nothing in the game', () => {
   assert.doesNotMatch(body, /_desk|OpenDesk|NextPuzzle|PlayAsync/, 'the language handler touched the puzzle');
 });
 
+test('The header keeps the level name and the language list in one shape', () => {
+  const css = read('../src/BlzChess.Web/wwwroot/css/app.css');
+
+  // The three controls share a 34rem shell. A full language name at 8rem left the level list
+  // about 88 pixels and the deployed page clipped its own level name; the compact list and the
+  // wider wrap are what keep the level readable.
+  assert.match(css, /\.language-select\s*\{[^}]*width:\s*3\.5rem/, 'the language list has no compact box');
+  assert.match(
+    css,
+    /@media \(max-width: 40rem\)\s*\{[\s\S]*?\.actions\s*\{[^}]*grid-column:\s*1 \/ -1/,
+    'the header does not wrap before it squeezes the level list',
+  );
+  assert.match(page, /<option value="@language\.Code\(\)">@language\.Code\(\)\.ToUpperInvariant\(\)<\/option>/);
+  assert.match(page, /<option value="@level\.Index">@level\.NameFor\(Lang\)<\/option>/);
+});
+
 test('The page draws its words from the catalog', () => {
   // The words that used to be written into the markup. A language change cannot reach a literal
   // left behind, so the plan's promise is only true when these are gone.

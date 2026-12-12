@@ -24,16 +24,6 @@ public class LanguagesTests
     {
         Assert.Equal([Language.English, Language.Russian, Language.Polish], Languages.All);
         Assert.Equal(["en", "ru", "pl"], Languages.All.Select(language => language.Code()));
-        Assert.Equal(["English", "Русский", "Polski"], Languages.All.Select(language => language.Name()));
-        Assert.Equal(
-            ["English", "Russian", "Polish"],
-            Languages.All.Select(language => language.DisplayName(Language.English)));
-        Assert.Equal(
-            ["Английский", "Русский", "Польский"],
-            Languages.All.Select(language => language.DisplayName(Language.Russian)));
-        Assert.Equal(
-            ["Angielski", "Rosyjski", "Polski"],
-            Languages.All.Select(language => language.DisplayName(Language.Polish)));
     }
 
     [Fact(DisplayName = "a language that cannot be read is not used")]
