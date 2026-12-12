@@ -25,7 +25,7 @@ public static class PieceFiles
         _ => throw new ArgumentOutOfRangeException(nameof(type), type, "No piece file for that type"),
     };
 
-    /// <summary>What a screen reader says, for one piece.</summary>
-    public static string AltText(Piece piece) =>
-        $"{(piece.Color == Color.White ? "white" : "black")} {piece.Type.ToString().ToLowerInvariant()}";
+    /// <summary>What a screen reader says, for one piece, in the language in play.</summary>
+    public static string AltText(Piece piece, Language language = Language.English) =>
+        PieceWords.Alt(piece, language);
 }

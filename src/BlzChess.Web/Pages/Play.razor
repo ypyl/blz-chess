@@ -7,6 +7,7 @@
 @inject HttpClient Http
 @inject NavigationManager Nav
 @inject LevelPreference LevelPreference
+@inject LanguagePreference LanguagePreference
 @inject SolvedPuzzles SolvedPuzzles
 
 <PageTitle>BlzChess</PageTitle>
@@ -17,12 +18,23 @@
            puzzle is showing. The words are the levels' own, so the page has one scale. *@
         <select @key="@(_puzzling ? $"p{_desk?.Band.Index}" : $"g{_flow.Level.Index}")"
                 class="level-select"
-                aria-label="@(_puzzling ? "Puzzle difficulty" : "Opponent level")"
+                aria-label="@(_puzzling ? W(Phrase.PuzzleDifficulty) : W(Phrase.OpponentLevel))"
                 value="@(_puzzling ? _desk?.Band.Index : _flow.Level.Index)"
                 @onchange="OnLevelChangedAsync">
             @foreach (var level in Level.All)
             {
-                <option value="@level.Index">@level.Name</option>
+                <option value="@level.Index">@level.NameFor(Lang)</option>
+            }
+        </select>
+        @* The words are the player's, and a player who reads Russian should not have to find the
+           way to it in English. The list is the second choice in the header, beside the opponent. *@
+        <select class="level-select language-select"
+                aria-label="@W(Phrase.Language)"
+                value="@Lang.Code()"
+                @onchange="OnLanguageChangedAsync">
+            @foreach (var language in Languages.All)
+            {
+                <option value="@language.Code()">@language.DisplayName(Lang)</option>
             }
         </select>
         <div class="actions">
@@ -32,7 +44,7 @@
                         class="ghost @(_flow.LostPiece is not null ? "on" : null)"
                         disabled="@(_flow.Session.Game.Moves.Count == 0)"
                         @onclick="UndoLastMove">
-                    Undo
+                    @W(Phrase.Undo)
                 </button>
             }
             @* The two toggles are symbols: a switch you hold on is a state, and a word for
@@ -45,8 +57,8 @@
             <button type="button"
                     class="ghost icon @(_flow.Hints ? "on" : null)"
                     aria-pressed="@(_flow.Hints ? "true" : "false")"
-                    aria-label="Hints"
-                    title="Show the move the engine likes best"
+                    aria-label="@W(Phrase.Hints)"
+                    title="@W(Phrase.HintsTitle)"
                     @onclick="ToggleHintsAsync">
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <path d="M12 2.4a6.5 6.5 0 0 0-3.8 11.8c.5.4.8 1 .8 1.6v.5h6v-.5c0-.6.3-1.2.8-1.6A6.5 6.5 0 0 0 12 2.4Z" />
@@ -62,8 +74,8 @@
                 <button type="button"
                         class="ghost icon @(_flow.Marks ? "on" : null)"
                         aria-pressed="@(_flow.Marks ? "true" : "false")"
-                        aria-label="Marks"
-                        title="Mark how good each of your moves was"
+                        aria-label="@W(Phrase.Marks)"
+                        title="@W(Phrase.MarksTitle)"
                         @onclick="ToggleMarks">
                     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                         <path d="M3.6 3.9h16.8a1.7 1.7 0 0 1 1.7 1.7v8.6a1.7 1.7 0 0 1-1.7 1.7H10l-4.6 3.7v-3.7H3.6a1.7 1.7 0 0 1-1.7-1.7V5.6a1.7 1.7 0 0 1 1.7-1.7Z" />
@@ -78,8 +90,8 @@
             <button type="button"
                     class="ghost icon @(_puzzling ? "on" : null)"
                     aria-pressed="@(_puzzling ? "true" : "false")"
-                    aria-label="Puzzles"
-                    title="@(_puzzling ? "Back to the game" : "Solve a puzzle")"
+                    aria-label="@W(Phrase.Puzzles)"
+                    title="@(_puzzling ? W(Phrase.BackToGame) : W(Phrase.SolveAPuzzle))"
                     @onclick="TogglePuzzles">
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <path d="M4 9a1 1 0 0 1 1-1h2V6a2 2 0 1 1 4 0v2h8a1 1 0 0 1 1 1v3h-2a2 2 0 1 0 0 4h2v3a1 1 0 0 1-1 1h-4v-2a2 2 0 1 0-4 0v2H5a1 1 0 0 1-1-1Z" />
@@ -95,7 +107,7 @@
         @foreach (var taken in Taken(Color.White))
         {
             <span class="taken @(taken.Promoted ? "promoted" : null)"
-                  title="@(taken.Promoted ? "Promoted: this piece began as a pawn" : null)">
+                  title="@(taken.Promoted ? W(Phrase.Promoted) : null)">
                 <img src="@PiecePath(taken.Piece)" alt="" aria-hidden="true" draggable="false" />
             </span>
         }
@@ -107,7 +119,7 @@
 
     <div class="board"
          role="grid"
-         aria-label="Chess board"
+         aria-label="@W(Phrase.ChessBoard)"
          @ref="_board"
          @onpointermove="OnPointerMoveAsync"
          @onpointerup="OnPointerUpAsync"
@@ -179,7 +191,7 @@
         @foreach (var taken in Taken(Color.Black))
         {
             <span class="taken @(taken.Promoted ? "promoted" : null)"
-                  title="@(taken.Promoted ? "Promoted: this piece began as a pawn" : null)">
+                  title="@(taken.Promoted ? W(Phrase.Promoted) : null)">
                 <img src="@PiecePath(taken.Piece)" alt="" aria-hidden="true" draggable="false" />
             </span>
         }
@@ -208,14 +220,14 @@
             @* The row is reserved and empty on a puzzle board, so this costs no room: a band
                that has been finished must not look like one that has not been started. What it
                says depends on whether the address the page came from has another set. *@
-            <span class="legend-item">@(NothingLeft ? "Every puzzle at this level is solved." : "Next puzzle brings in another set.")</span>
+            <span class="legend-item">@(NothingLeft ? W(Phrase.EveryPuzzleSolved) : W(Phrase.NextPuzzleBringsSet))</span>
         }
         @if (!_puzzling && _flow.Marks)
         {
-            <span class="visually-hidden">A mark on a square says how good that move was:</span>
+            <span class="visually-hidden">@W(Phrase.MarksLegendLead)</span>
             @foreach (var quality in MoveQualityWords.All)
             {
-                <span class="legend-item"><MarkGlyph Quality="quality" />@MoveQualityWords.Of(quality)</span>
+                <span class="legend-item"><MarkGlyph Quality="quality" />@MoveQualityWords.Of(quality, Lang)</span>
             }
         }
     </p>
@@ -297,13 +309,24 @@
     }
 
     private string HeaderActionLabel =>
-        _puzzling ? "Next puzzle" : _flow.Stage == GameStage.Finished ? "New game" : "Restart";
+        _puzzling ? W(Phrase.NextPuzzle) : _flow.Stage == GameStage.Finished ? W(Phrase.NewGame) : W(Phrase.Restart);
+
+    /// <summary>The language in play. Read from the preference on every render, so a choice shows at once.</summary>
+    private Language Lang => LanguagePreference.Current;
+
+    private string W(Phrase phrase) => PageWords.Of(phrase, Lang);
+
+    private string WF(Phrase phrase, params object?[] values) => PageWords.Format(phrase, Lang, values);
+
+    /// <summary>A phrase the page begins a sentence with: the theme words arrive lower case.</summary>
+    private static string Capitalized(string words) =>
+        words.Length == 0 ? words : $"{char.ToUpperInvariant(words[0])}{words[1..]}";
 
     /// <summary>The marks switch is offered while a game runs, and only where the level marks moves.</summary>
     private bool MarksOffered => _flow.Stage == GameStage.Playing && _flow.Level.OffersMarks;
 
     private string SuggestionText => !_puzzling && _flow.Suggestion is { } move
-        ? $"Suggested move: {Squares.Name(move.From)} to {Squares.Name(move.To)}."
+        ? WF(Phrase.SuggestedMove, Squares.Name(move.From), Squares.Name(move.To))
         : string.Empty;
 
     private async Task ToggleHintsAsync()
@@ -329,10 +352,12 @@
     private string Status => _puzzling ? PuzzleStatus : GameStatus;
 
     private string GameStatus => _flow.Result.IsOver
-        ? _flow.Result.Describe(Color.White)
-        : _thinking ? "Thinking…"
+        ? _flow.Result.Describe(Color.White, Lang)
+        : _thinking ? W(Phrase.Thinking)
         : _flow.Refusal
-            ?? (_flow.LostPiece is { } lost ? $"{lost.Type} taken. Undo?" : "Your move.");
+            ?? (_flow.LostPiece is { } lost
+                ? WF(Phrase.PieceTaken, PieceWords.Taken(lost.Type, Lang))
+                : W(Phrase.YourMove));
 
     /// <summary>
     /// What the puzzle board says, in the status line's one reserved row: the same "Your
@@ -346,17 +371,17 @@
         {
             if (_renewing)
             {
-                return "Looking for another set…";
+                return W(Phrase.LookingForAnotherSet);
             }
 
             if (_renewal == PuzzleSets.Renewal.Unreachable)
             {
-                return "Another set needs a connection.";
+                return W(Phrase.AnotherSetNeedsConnection);
             }
 
             if (_desk?.Run is not { } run)
             {
-                return "No puzzle.";
+                return W(Phrase.NoPuzzle);
             }
 
             if (_puzzleSays is { } says)
@@ -366,13 +391,13 @@
 
             if (!run.Solved)
             {
-                return "Your move.";
+                return W(Phrase.YourMove);
             }
 
-            var about = PuzzleThemes.Describe(run.Puzzle.Themes);
+            var about = PuzzleThemes.Describe(run.Puzzle.Themes, Lang);
             return about.Length == 0
-                ? "Solved."
-                : $"Solved. {char.ToUpperInvariant(about[0])}{about[1..]}.";
+                ? W(Phrase.Solved)
+                : WF(Phrase.SolvedAbout, Capitalized(about));
         }
     }
 
@@ -381,7 +406,7 @@
     /// solved, and empty again when another puzzle is on the board.
     /// </summary>
     private string PuzzleExplanation =>
-        _desk?.Run is { Solved: true } run ? PuzzleThemes.Explain(run.Puzzle.Themes) : string.Empty;
+        _desk?.Run is { Solved: true } run ? PuzzleThemes.Explain(run.Puzzle.Themes, Lang) : string.Empty;
 
     /// <summary>
     /// True when the finished level has nothing left to ask for: the address answered that it has
@@ -427,6 +452,25 @@
             _error = null;
             await LevelPreference.RememberAsync(_flow.Level);
         }
+    }
+
+    /// <summary>
+    /// Changes the language of every word the page shows. The three sentences the page holds as
+    /// strings — the refusal, the puzzle's nudge, and the error — are cleared so none of them can
+    /// outlive the language it was written in; everything else is drawn from the language on each
+    /// render. Nothing about the game or the puzzle moves.
+    /// </summary>
+    private async Task OnLanguageChangedAsync(ChangeEventArgs args)
+    {
+        if (Languages.FromCode(args.Value?.ToString()) is not { } language || language == Lang)
+        {
+            return;
+        }
+
+        _flow.ClearRefusal();
+        _puzzleSays = null;
+        _error = null;
+        await LanguagePreference.RememberAsync(language);
     }
 
     private async Task UndoLastMove()
@@ -517,7 +561,7 @@
         }
         catch (Exception)
         {
-            _error = "The puzzles could not be read.";
+            _error = W(Phrase.PuzzlesUnreadable);
             return null;
         }
     }
@@ -541,7 +585,7 @@
 
         if (OpenDesk() is not { } desk)
         {
-            _error = "No puzzles at this level.";
+            _error = W(Phrase.NoPuzzlesAtLevel);
             return;
         }
 
@@ -646,24 +690,23 @@
                 .Where(taken => taken.Piece.Color == color)
                 .OrderBy(taken => (int)taken.Piece.Type);
 
-    private string TakenByComputer => DescribeTray(Color.White, "The computer has taken");
+    private string TakenByComputer => DescribeTray(Color.White, Phrase.TakenByComputer);
 
-    private string TakenByPlayer => DescribeTray(Color.Black, "You have taken");
+    private string TakenByPlayer => DescribeTray(Color.Black, Phrase.TakenByPlayer);
 
     private Game Game => _flow.Session.Game;
 
-    private string DescribeTray(Color color, string lead)
+    private string DescribeTray(Color color, Phrase lead)
     {
         var pieces = Taken(color).ToList();
+        var leadText = W(lead);
         if (pieces.Count == 0)
         {
-            return lead + ": nothing yet";
+            return WF(Phrase.TrayEmpty, leadText, W(Phrase.NothingYet));
         }
 
-        var names = string.Join(", ", pieces.Select(taken => taken.Promoted
-            ? $"a promoted {PieceAlt(taken.Piece)}"
-            : PieceAlt(taken.Piece)));
-        return $"{lead}: {names}, worth {Material.Taken(Game, color)}.";
+        var names = string.Join(", ", pieces.Select(taken => PieceWords.Tray(taken.Piece, taken.Promoted, Lang)));
+        return WF(Phrase.TrayValue, leadText, names, Material.Taken(Game, color));
     }
 
     private string SquareClass(int square)
@@ -696,7 +739,9 @@
     private string SquareLabel(int square)
     {
         var name = Squares.Name(square);
-        return PieceAt(square) is { } piece ? $"{name}, {PieceAlt(piece)}" : $"{name}, empty";
+        return PieceAt(square) is { } piece
+            ? $"{name}, {PieceFiles.AltText(piece, Lang)}"
+            : $"{name}, {W(Phrase.Empty)}";
     }
 
     /// <summary>True when the board on the screen can take a move: a game in play, or a puzzle not yet solved.</summary>
@@ -736,7 +781,7 @@
         {
             // Asked on every tap that did not play a move, because the answer is also what
             // clears the sentence before it: one place, so nothing else has to remember.
-            _flow.ExplainTap(_selected, square);
+            _flow.ExplainTap(_selected, square, Lang);
         }
 
         var legalFromSquare = MovesFrom(square);
@@ -768,7 +813,7 @@
             }
 
             var outcome = run.Play(move);
-            _puzzleSays = outcome == PuzzleOutcome.NotTheMove ? "Not that move. Look again." : null;
+            _puzzleSays = outcome == PuzzleOutcome.NotTheMove ? W(Phrase.NotThatMove) : null;
 
             if (outcome == PuzzleOutcome.Solved)
             {
@@ -1008,7 +1053,7 @@
         {
             if (token == _boardToken)
             {
-                _error = "The computer stopped answering. Start a new game.";
+                _error = W(Phrase.EngineStopped);
             }
         }
         finally
@@ -1065,6 +1110,4 @@
     private sealed record BoardBox(double Left, double Top, double Width, double Height);
 
     private static string PiecePath(Piece piece) => $"pieces/{PieceFiles.FileName(piece)}";
-
-    private static string PieceAlt(Piece piece) => PieceFiles.AltText(piece);
 }

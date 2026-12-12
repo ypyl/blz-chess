@@ -57,9 +57,9 @@ else
 '
 fi
 
-# The level the player chose is the one thing the page keeps between visits. It lives in
-# browser storage, behind a shim whose failure mode is a page that will not start, so the
-# shim is tested in a sandbox rather than trusted.
+# The level the player chose is one thing the page keeps between visits. It lives in browser
+# storage, behind a shim whose failure mode is a page that will not start, so the shim is tested
+# in a sandbox rather than trusted. The same shim keeps the language and the solved puzzles.
 if command -v node >/dev/null 2>&1 && [[ -f scripts/prefs.test.mjs ]]; then
   run "Remembered level" "node --test scripts/prefs.test.mjs"
 else
@@ -98,6 +98,16 @@ if command -v node >/dev/null 2>&1 && [[ -f scripts/boot.test.mjs ]]; then
 else
   printf '
 ==> Page boot: node or scripts/boot.test.mjs is missing, skipped
+'
+fi
+
+# The language is read before the page exists, like the level, and choosing one must change only
+# words. The load order and the handler's reach are what a static check can hold.
+if command -v node >/dev/null 2>&1 && [[ -f scripts/language.test.mjs ]]; then
+  run "Language" "node --test scripts/language.test.mjs"
+else
+  printf '
+==> Language: node or scripts/language.test.mjs is missing, skipped
 '
 fi
 

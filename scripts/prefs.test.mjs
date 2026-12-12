@@ -1,6 +1,7 @@
-// The browser shim the page reads the remembered level through. It is a plain script,
-// not a module, because index.html loads it beside the pointer one, so the test runs it
-// in a sandbox with a stub window and a stub storage instead of a browser.
+// The browser shim the page reads the remembered level, the solved puzzles, and the language
+// through. It is a plain script, not a module, because index.html loads it beside the pointer
+// one, so the test runs it in a sandbox with a stub window and a stub storage instead of a
+// browser.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -11,14 +12,14 @@ const source = readFileSync(new URL('../src/BlzChess.Web/wwwroot/js/prefs.js', h
 const page = readFileSync(new URL('../src/BlzChess.Web/wwwroot/index.html', here), 'utf8');
 
 // A storage as the shim sees it: the two methods it calls, and nothing else.
-function shim(localStorage) {
+function shim(localStorage, extras = {}) {
   const window = {};
-  vm.runInNewContext(source, { window, localStorage });
+  vm.runInNewContext(source, { window, localStorage, ...extras });
   return window.blzPrefs;
 }
 
-function memory() {
-  const items = new Map();
+function memory(initial = {}) {
+  const items = new Map(Object.entries(initial));
   return {
     items,
     getItem: (key) => (items.has(key) ? items.get(key) : null),
@@ -103,6 +104,91 @@ test('A refused solved list costs a mark, not a puzzle', () => {
 
   assert.deepEqual([...prefs.solved()], []);
   assert.doesNotThrow(() => prefs.addSolved('0LkeS'));
+});
+
+test('The language is kept between visits', () => {
+  const storage = memory();
+  const first = shim(storage);
+
+  assert.equal(first.language(), null, 'nothing chosen yet');
+
+  first.setLanguage('pl');
+
+  const next = shim(storage);
+
+  assert.equal(next.language(), 'pl');
+  assert.equal(storage.items.get('blz-chess.language'), 'pl');
+});
+
+test('The page tells assistive technology which language it is in', () => {
+  const document = {
+    documentElement: { lang: 'en' },
+    querySelectorAll: () => [],
+  };
+  const prefs = shim(memory(), { document, navigator: { language: 'ru-RU' } });
+
+  assert.equal(document.documentElement.lang, 'ru', 'the browser language is used on a first visit');
+
+  prefs.setLanguage('pl');
+
+  assert.equal(document.documentElement.lang, 'pl', 'the chosen language is declared at once');
+});
+
+test('A language that cannot be read is not used', () => {
+  const document = {
+    documentElement: { lang: 'en' },
+    querySelectorAll: () => [],
+  };
+
+  shim(memory({ 'blz-chess.language': 'de' }), { document, navigator: { language: 'pl-PL' } });
+
+  assert.equal(document.documentElement.lang, 'pl', 'a value the page does not offer falls back to the browser');
+});
+
+test('Nothing but the level, the language, and the solved puzzles is kept', () => {
+  const storage = memory();
+  const prefs = shim(storage);
+
+  prefs.setLevel(4);
+  prefs.setLanguage('ru');
+  prefs.addSolved('0LkeS');
+
+  assert.deepEqual(
+    [...storage.items.keys()].sort(),
+    ['blz-chess.language', 'blz-chess.level', 'blz-chess.solved'],
+    'a key the app does not need was written',
+  );
+
+  const reloaded = shim(storage);
+
+  assert.equal(reloaded.level(), '4');
+  assert.equal(reloaded.language(), 'ru');
+  assert.deepEqual([...reloaded.solved()], ['0LkeS']);
+});
+
+test('The shell is translated before the app boots', () => {
+  const keys = [...page.matchAll(/data-i18n="([^"]+)"/g)].map((match) => match[1]);
+  assert.ok(keys.length > 0, 'the host page marks none of its words');
+
+  const english = {};
+  for (const code of ['en', 'ru', 'pl']) {
+    const elements = keys.map((key) => ({ dataset: { i18n: key }, textContent: `untranslated:${key}` }));
+    const document = { documentElement: { lang: 'xx' }, querySelectorAll: () => elements };
+
+    shim(memory({ 'blz-chess.language': code }), { document, navigator: { language: 'de-DE' } });
+
+    assert.equal(document.documentElement.lang, code);
+
+    for (const element of elements) {
+      const key = element.dataset.i18n;
+      assert.notEqual(element.textContent, `untranslated:${key}`, `${code} has no word for ${key}`);
+      if (code === 'en') {
+        english[key] = element.textContent;
+      } else {
+        assert.notEqual(element.textContent, english[key], `${code} still says the English ${key}`);
+      }
+    }
+  }
 });
 
 test('The page loads the shim', () => {

@@ -13,6 +13,7 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 // not download the wasm again.
 builder.Services.AddSingleton<IEngine, StockfishEngine>();
 builder.Services.AddSingleton<LevelPreference>();
+builder.Services.AddSingleton<LanguagePreference>();
 builder.Services.AddSingleton<SolvedPuzzles>();
 
 // The page asks this address for the puzzle sets a release published beyond the one it
@@ -22,9 +23,11 @@ builder.Services.AddScoped(_ => new HttpClient { BaseAddress = new Uri(builder.H
 
 var host = builder.Build();
 
-// The level is read before the page exists, so the first render of the board is already at
-// the opponent the player chose. Waiting for it during the page's own initialization would
-// draw the component once without a game, which is an error, not a placeholder.
+// The level and the language are read before the page exists, so the first render of the board
+// is already at the opponent and in the language the player chose. Waiting for them during the
+// page's own initialization would draw the component once without a game, which is an error, not
+// a placeholder.
 await host.Services.GetRequiredService<LevelPreference>().LoadAsync();
+await host.Services.GetRequiredService<LanguagePreference>().LoadAsync();
 
 await host.RunAsync();

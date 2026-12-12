@@ -1,5 +1,8 @@
 @inherits LayoutComponentBase
 @using System.Reflection
+@implements IDisposable
+
+@inject LanguagePreference LanguagePreference
 
 @Body
 
@@ -10,7 +13,15 @@
 <span class="version" title="@Version">@Version</span>
 
 @code {
-    private static readonly string Version =
+    protected override void OnInitialized() => LanguagePreference.Changed += OnLanguageChanged;
+
+    public void Dispose() => LanguagePreference.Changed -= OnLanguageChanged;
+
+    // The layout is its own render tree; a page that changes the language does not re-render
+    // its parent. The fallback name is a word, so it has to follow the language too.
+    private void OnLanguageChanged() => StateHasChanged();
+
+    private string Version =>
         typeof(App).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
-        ?? "unversioned";
+        ?? PageWords.Of(Phrase.Unversioned, LanguagePreference.Current);
 }

@@ -23,8 +23,19 @@ public class MoveQualityWordsTests
     [Fact(DisplayName = "The four words are different from one another")]
     public void TheFourWordsAreDifferentFromOneAnother()
     {
-        var words = MoveQualityWords.All.Select(MoveQualityWords.Of).ToList();
+        var words = MoveQualityWords.All.Select(quality => MoveQualityWords.Of(quality)).ToList();
 
         Assert.Equal(words.Count, words.Distinct(StringComparer.Ordinal).Count());
+    }
+
+    [Fact]
+    public void TheFourWordsAreDifferentInEveryLanguage()
+    {
+        foreach (var language in Languages.All)
+        {
+            var words = MoveQualityWords.All.Select(quality => MoveQualityWords.Of(quality, language)).ToList();
+
+            Assert.Equal(words.Count, words.Distinct(StringComparer.Ordinal).Count());
+        }
     }
 }

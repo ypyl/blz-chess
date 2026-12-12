@@ -60,18 +60,120 @@ public static class PuzzleThemes
             "An opening decides where the pieces will stand for the fight ahead."),
     ];
 
+    /// <summary>The words and the reason for every named tag, in the two other languages.</summary>
+    private static readonly IReadOnlyDictionary<Language, IReadOnlyDictionary<string, (string Words, string Why)>> Translated =
+        new Dictionary<Language, IReadOnlyDictionary<string, (string Words, string Why)>>
+        {
+            [Language.Russian] = new Dictionary<string, (string Words, string Why)>
+            {
+                ["mateIn1"] = ("мат в один ход",
+                    "Мат в один ход сразу заканчивает партию: король под шахом и не может уйти."),
+                ["mateIn2"] = ("мат в два хода",
+                    "Мата в два хода не избежать: любая защита всё равно ведёт к мату."),
+                ["smotheredMate"] = ("спёртый мат",
+                    "Спёртый мат запирает короля за его же фигурами."),
+                ["backRankMate"] = ("мат на последней горизонтали",
+                    "Мат на последней горизонтали запирает короля за его же пешками."),
+                ["doubleCheck"] = ("двойной шах",
+                    "Две фигуры дают шах королю одновременно, поэтому один ход не может закрыть оба шаха."),
+                ["fork"] = ("вилка",
+                    "Вилка нападает на две фигуры сразу, поэтому одна из них теряется."),
+                ["pin"] = ("связка",
+                    "Связанная фигура не может двинуться, не открыв то, что за ней."),
+                ["skewer"] = ("сквозное нападение",
+                    "Сквозное нападение бьёт по ценной фигуре, и то, что за ней, теряется."),
+                ["discoveredAttack"] = ("вскрытое нападение",
+                    "Ход одной фигуры открывает нападение другой."),
+                ["xRayAttack"] = ("рентген",
+                    "Рентген бьёт сквозь фигуру в то, что стоит за ней."),
+                ["interference"] = ("перекрытие",
+                    "Перекрытие разрывает линию между защитником и тем, что он прикрывает."),
+                ["deflection"] = ("отвлечение",
+                    "Отвлечение уводит защитника от фигуры, которую он прикрывал."),
+                ["attraction"] = ("завлечение",
+                    "Завлечение манит фигуру на поле, где тактика срабатывает."),
+                ["sacrifice"] = ("жертва",
+                    "Жертва отдаёт материал ради чего-то большего."),
+                ["hangingPiece"] = ("висячая фигура",
+                    "Висячая фигура не защищена, и её можно просто взять."),
+                ["trappedPiece"] = ("запертая фигура",
+                    "Запертой фигуре некуда уйти, и спасти её нельзя."),
+                ["promotion"] = ("превращение пешки",
+                    "Пешка, дошедшая до последней горизонтали, становится ферзём."),
+                ["enPassant"] = ("взятие на проходе",
+                    "Взятие на проходе берёт пешку, которая пыталась проскочить мимо."),
+                ["castling"] = ("рокировка",
+                    "Рокировка уводит короля в безопасность и вводит в игру ладью."),
+                ["endgame"] = ("эндшпиль",
+                    "В эндшпиле мало фигур, поэтому важны каждый ход и каждый темп."),
+                ["middlegame"] = ("миттельшпиль",
+                    "В миттельшпиле фигуры борются за поля и цели."),
+                ["opening"] = ("дебют",
+                    "Дебют решает, где фигуры встретят предстоящую борьбу."),
+            },
+            [Language.Polish] = new Dictionary<string, (string Words, string Why)>
+            {
+                ["mateIn1"] = ("mat w jednym posunięciu",
+                    "Mat w jednym posunięciu kończy grę od razu: król jest atakowany i nie ma ucieczki."),
+                ["mateIn2"] = ("mat w dwóch posunięciach",
+                    "Mata w dwóch posunięciach nie da się uniknąć: każda obrona kończy się matem."),
+                ["smotheredMate"] = ("mat duszony",
+                    "Mat duszony więzi króla za jego własnymi figurami."),
+                ["backRankMate"] = ("mat na ostatniej linii",
+                    "Mat na ostatniej linii więzi króla za jego własnymi pionkami."),
+                ["doubleCheck"] = ("podwójny szach",
+                    "Dwie figury szachują króla naraz, więc jeden ruch nie może zasłonić obu szachów."),
+                ["fork"] = ("widełki",
+                    "Widełki atakują dwie figury naraz, więc jedna z nich ginie."),
+                ["pin"] = ("związanie",
+                    "Związana figura nie może się ruszyć, bo odsłoni to, co stoi za nią."),
+                ["skewer"] = ("szpila",
+                    "Szpila atakuje cenną figurę, a to, co stoi za nią, przepada."),
+                ["discoveredAttack"] = ("odkryty atak",
+                    "Ruch jednej figury odsłania atak drugiej."),
+                ["xRayAttack"] = ("atak rentgenowski",
+                    "Atak rentgenowski sięga przez figurę do tego, co stoi za nią."),
+                ["interference"] = ("przecięcie",
+                    "Przecięcie przecina linię między obrońcą a tym, co chroni."),
+                ["deflection"] = ("odciągnięcie",
+                    "Odciągnięcie zabiera obrońcę od figury, której pilnował."),
+                ["attraction"] = ("zwabienie",
+                    "Zwabienie wciąga figurę na pole, na którym działa taktyka."),
+                ["sacrifice"] = ("poświęcenie",
+                    "Poświęcenie oddaje material dla czegoś większego."),
+                ["hangingPiece"] = ("wisząca figura",
+                    "Wisząca figura jest niebroniona i można ją po prostu zbić."),
+                ["trappedPiece"] = ("uwięziona figura",
+                    "Uwięziona figura nie ma bezpiecznego pola i nie da się jej uratować."),
+                ["promotion"] = ("promocja",
+                    "Pionek, który dotrze do ostatniej linii, staje się hetmanem."),
+                ["enPassant"] = ("bicie w przelocie",
+                    "Bicie w przelocie zbija pionka, który próbował prześliznąć się obok."),
+                ["castling"] = ("roszada",
+                    "Roszada chowa króla w bezpieczne miejsce i włącza do gry wieżę."),
+                ["endgame"] = ("końcówka",
+                    "W końcówce jest mało figur, więc liczy się każdy ruch i każde tempo."),
+                ["middlegame"] = ("gra środkowa",
+                    "W grze środkowej figury walczą o pola i cele."),
+                ["opening"] = ("debiut",
+                    "Debiut decyduje, gdzie figury staną do walki."),
+            },
+        };
+
     /// <summary>
     /// What the puzzle was about, or an empty string when nothing in its tags is named. One
     /// phrase, because it is read in a sentence: "Solved. A fork."
     /// </summary>
-    public static string Describe(IEnumerable<string> themes) => MostSpecific(themes)?.Words ?? string.Empty;
+    public static string Describe(IEnumerable<string> themes, Language language = Language.English) =>
+        MostSpecific(themes) is { } named ? PairOf(named, language).Words : string.Empty;
 
     /// <summary>
     /// Why the idea works, in one sentence, or an empty string when nothing in the puzzle's tags
     /// is named. One sentence, because it is read under the status line: "A fork attacks two
     /// pieces at once, so one of them is lost."
     /// </summary>
-    public static string Explain(IEnumerable<string> themes) => MostSpecific(themes)?.Why ?? string.Empty;
+    public static string Explain(IEnumerable<string> themes, Language language = Language.English) =>
+        MostSpecific(themes) is { } named ? PairOf(named, language).Why : string.Empty;
 
     /// <summary>Every tag with a word, for the test that holds the slice to it.</summary>
     public static IReadOnlyList<string> Tags => [.. Named.Select(named => named.Tag)];
@@ -91,4 +193,11 @@ public static class PuzzleThemes
 
         return null;
     }
+
+    private static (string Words, string Why) PairOf((string Tag, string Words, string Why) named, Language language) =>
+        language != Language.English
+        && Translated.TryGetValue(language, out var byTag)
+        && byTag.TryGetValue(named.Tag, out var translated)
+            ? translated
+            : (named.Words, named.Why);
 }

@@ -25,8 +25,10 @@ insufficient material. "New game" starts a fresh game against the same opponent.
 The weakest level plays mostly random legal moves and helps: it opens with a suggested
 move on and offers your move back when it takes a piece. The strongest plays Stockfish's
 choice at depth 16. A refresh loses the game, because it is not stored anywhere. The
-level you picked and the puzzles you have solved are the only things the page keeps, in your
-own browser.
+level you picked, the language you chose, and the puzzles you have solved are the only things
+the page keeps, in your own browser. The page is in English, Russian, or Polish: a first visit
+opens in your browser's Russian or Polish, English otherwise, and the list in the header keeps
+the choice for the next visit.
 
 ## How a puzzle goes
 

@@ -148,7 +148,7 @@ a {
    centring cannot turn a changing line into a moving board. */
 .bar {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
     gap: 0.75rem;
     min-height: 2.5rem;
@@ -197,6 +197,13 @@ a {
     border-color: transparent;
     background-image: none;
     padding-left: 0;
+}
+
+/* The language list sits beside the opponent list and keeps a fixed width, so the level list
+   keeps the flexible share of the row and the loading shell can hold the same box. */
+.language-select {
+    justify-self: end;
+    width: 8rem;
 }
 
 .ghost {
@@ -623,6 +630,35 @@ a {
     }
 }
 
+/* Two rows while one cannot hold the level, the language, and the actions: the three controls
+   together need about 540 pixels, and a one-row header squeezed below that takes the width from
+   the level list, which is the control that says what is being played. The loading shell's
+   placeholder controls carry the same classes, so they take the same rows and the board does not
+   move when the app takes over. */
+@media (max-width: 40rem) {
+    .bar {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.45rem;
+    }
+
+    .level-select {
+        justify-self: stretch;
+        width: 100%;
+    }
+
+    .language-select {
+        justify-self: end;
+        width: 8rem;
+    }
+
+    .actions {
+        grid-column: 1 / -1;
+        justify-self: stretch;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+    }
+}
+
 @media (max-width: 30rem) {
     /* A phone gets a taller shelf, because at arm's length 24-pixel pieces are a guess
        rather than a picture. --chrome reads this, so the board gives up exactly this
@@ -637,27 +673,6 @@ a {
 
     .shell {
         width: min(96vw, 34rem);
-    }
-
-    /* Two rows: the level list across the first, the actions under it. One row cannot
-       hold a 44-pixel list beside four 44-pixel actions at this width, and the control
-       that gets squeezed is the one a thumb has to hit. The loading screen's placeholder
-       controls carry the same classes, so they take the same rows and the board does not
-       move when the app takes over. */
-    .bar {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 0.45rem;
-    }
-
-    .level-select {
-        justify-self: stretch;
-        width: 100%;
-    }
-
-    .actions {
-        justify-self: stretch;
-        justify-content: flex-end;
-        flex-wrap: wrap;
     }
 }
 

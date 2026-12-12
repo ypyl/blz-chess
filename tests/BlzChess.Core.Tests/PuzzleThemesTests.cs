@@ -58,4 +58,30 @@ public class PuzzleThemesTests
             Assert.True(why.Length <= 90, $"{tag}: {why.Length} characters");
         });
     }
+
+    [Fact(DisplayName = "every named theme is translated")]
+    public void EveryNamedThemeIsTranslated()
+    {
+        foreach (var tag in PuzzleThemes.Tags)
+        {
+            var english = PuzzleThemes.Describe([tag], Language.English);
+
+            foreach (var language in Languages.All)
+            {
+                var words = PuzzleThemes.Describe([tag], language);
+                var why = PuzzleThemes.Explain([tag], language);
+
+                Assert.False(string.IsNullOrWhiteSpace(words), $"{tag} has no word in {language}");
+                Assert.False(string.IsNullOrWhiteSpace(why), $"{tag} has no sentence in {language}");
+                Assert.EndsWith(".", why);
+                Assert.True(why.Length > words.Length, $"{tag} in {language}: {why}");
+                Assert.True(why.Length <= 90, $"{tag} in {language}: {why.Length} characters");
+
+                if (language != Language.English)
+                {
+                    Assert.NotEqual(english, words);
+                }
+            }
+        }
+    }
 }

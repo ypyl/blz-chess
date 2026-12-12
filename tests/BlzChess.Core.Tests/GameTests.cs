@@ -21,6 +21,15 @@ public class GameTests
         Assert.False(game.TryMove(new Move(Squares.Index(4, 1), Squares.Index(4, 2)), out _));
     }
 
+    [Fact]
+    public void AResultIsSaidInTheLanguageInPlay()
+    {
+        var game = new Game(Position.FromFen(FoolsMate));
+
+        Assert.Equal("Мат. Компьютер победил.", game.Result.Describe(Color.White, Language.Russian));
+        Assert.Equal("Mat. Komputer wygrywa.", game.Result.Describe(Color.White, Language.Polish));
+    }
+
     [Fact(DisplayName = "An illegal move is refused")]
     public void AnIllegalMoveIsRefused()
     {

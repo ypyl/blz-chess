@@ -15,6 +15,17 @@ public class LevelTests
         Assert.Equal("Expert", Level.Strongest.Name);
     }
 
+    [Fact(DisplayName = "every level is translated")]
+    public void EveryLevelIsTranslated()
+    {
+        foreach (var level in Level.All)
+        {
+            Assert.Equal(level.Name, level.NameFor(Language.English));
+            Assert.NotEqual(level.Name, level.NameFor(Language.Russian));
+            Assert.NotEqual(level.Name, level.NameFor(Language.Polish));
+        }
+    }
+
     [Fact]
     public void AStrongerLevelIsNeverWeakerOnAnySetting()
     {
