@@ -18,17 +18,17 @@ public readonly record struct GameResult(ResultKind Kind, Color? Winner)
 
     public bool IsOver => Kind != ResultKind.InProgress;
 
-    /// <summary>A sentence for the page, in the player's voice where it matters.</summary>
-    public string Describe(Color playerColor) => Kind switch
+    /// <summary>A sentence for the page, in the player's voice where it matters, in the language in play.</summary>
+    public string Describe(Color playerColor, Language language = Language.English) => Kind switch
     {
-        ResultKind.InProgress => "Your move.",
-        ResultKind.Checkmate when Winner == playerColor => "Checkmate. You win.",
-        ResultKind.Checkmate => "Checkmate. The computer wins.",
-        ResultKind.Stalemate => "Stalemate. A draw.",
-        ResultKind.ThreefoldRepetition => "Draw by repetition.",
-        ResultKind.FiftyMove => "Draw by the fifty-move rule.",
-        ResultKind.InsufficientMaterial => "Draw by insufficient material.",
-        _ => "Game over.",
+        ResultKind.InProgress => PageWords.Of(Phrase.YourMove, language),
+        ResultKind.Checkmate when Winner == playerColor => PageWords.Of(Phrase.CheckmateYouWin, language),
+        ResultKind.Checkmate => PageWords.Of(Phrase.CheckmateComputerWins, language),
+        ResultKind.Stalemate => PageWords.Of(Phrase.Stalemate, language),
+        ResultKind.ThreefoldRepetition => PageWords.Of(Phrase.Repetition, language),
+        ResultKind.FiftyMove => PageWords.Of(Phrase.FiftyMove, language),
+        ResultKind.InsufficientMaterial => PageWords.Of(Phrase.InsufficientMaterial, language),
+        _ => PageWords.Of(Phrase.GameOver, language),
     };
 }
 

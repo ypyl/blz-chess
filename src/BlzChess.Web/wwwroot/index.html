@@ -33,8 +33,11 @@
     <div id="app">
         <main class="shell">
             <header class="bar">
-                <span class="level-select loading-placeholder" aria-hidden="true">Random</span>
-                <span class="ghost loading-placeholder" aria-hidden="true">Restart</span>
+                <span class="level-select loading-placeholder" aria-hidden="true" data-i18n="random">Random</span>
+                <span class="level-select language-select loading-placeholder" aria-hidden="true">Polski</span>
+                <span class="actions">
+                    <span class="ghost loading-placeholder" aria-hidden="true" data-i18n="restart">Restart</span>
+                </span>
             </header>
             <div class="tray" aria-hidden="true"></div>
                 <div class="loading-board" aria-hidden="true">
@@ -48,7 +51,7 @@
                 <span class="dark" data-order="1"><img src="pieces/wR.svg" alt="" aria-hidden="true" /></span><span class="light" data-order="2"><img src="pieces/wN.svg" alt="" aria-hidden="true" /></span><span class="dark" data-order="3"><img src="pieces/wB.svg" alt="" aria-hidden="true" /></span><span class="light" data-order="4"><img src="pieces/wQ.svg" alt="" aria-hidden="true" /></span><span class="dark" data-order="5"><img src="pieces/wK.svg" alt="" aria-hidden="true" /></span><span class="light" data-order="6"><img src="pieces/wB.svg" alt="" aria-hidden="true" /></span><span class="dark" data-order="7"><img src="pieces/wN.svg" alt="" aria-hidden="true" /></span><span class="light" data-order="8"><img src="pieces/wR.svg" alt="" aria-hidden="true" /></span>
             </div>
             <div class="tray" aria-hidden="true"></div>
-            <p class="status loading-placeholder" aria-hidden="true">Your move.</p>
+            <p class="status loading-placeholder" aria-hidden="true" data-i18n="yourMove">Your move.</p>
         </main>
         <script>
             // The board fills one square at a time as the runtime arrives. Blazor
@@ -84,8 +87,8 @@
     </div>
 
     <div id="blazor-error-ui">
-        An unhandled error has occurred.
-        <a href="." class="reload">Reload</a>
+        <span data-i18n="error">An unhandled error has occurred.</span>
+        <a href="." class="reload" data-i18n="reload">Reload</a>
         <span class="dismiss">🗙</span>
     </div>
     <script src="js/prefs.js"></script>

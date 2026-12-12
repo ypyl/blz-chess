@@ -280,13 +280,20 @@ public sealed class GameFlow
     /// Returns nothing while the computer is thinking or the game is over: there is no
     /// refused tap to explain when it is not the player's turn.
     /// </summary>
-    public string? ExplainTap(int selected, int square)
+    public string? ExplainTap(int selected, int square, Language language = Language.English)
     {
         Refusal = Stage == GameStage.Playing && !Session.IsEngineThinking
-            ? MoveRefusal.Explain(Session.Game.Position, Session.PlayerColor, selected, square)
+            ? MoveRefusal.Explain(Session.Game.Position, Session.PlayerColor, selected, square, language)
             : null;
         return Refusal;
     }
+
+    /// <summary>
+    /// Forgets the sentence about the last tap. Used when the page's words change under it:
+    /// the sentence was written in the language the page had, and a page in another language
+    /// must not keep it.
+    /// </summary>
+    public void ClearRefusal() => Refusal = null;
 
     /// <summary>
     /// Changes the opponent for its next move, only while a game is in progress. The

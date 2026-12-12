@@ -20,6 +20,12 @@ are in `AGENTS.md` under **Versions and changelog**.
 
 ### Added
 
+- Russian and Polish. The header carries a language list beside the opponent list, and the whole
+  page is in the language you chose: the buttons, the status, the piece names a screen reader
+  hears, the results, the words after a refused tap, and what a puzzle was about and why. A first
+  visit opens in your browser's Russian or Polish, and in English for every other browser. The
+  choice is kept in your browser beside the level and the puzzles you have solved.
+
 - A puzzle level no longer runs out. Each level holds five sets of three hundred puzzles: the app
   carries the first, and when you have solved it, asking for another brings the next one in from
   the same site, with nothing about you in the request. Offline, the page says another set needs a

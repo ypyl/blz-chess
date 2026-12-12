@@ -26,14 +26,33 @@ public sealed record Level(
         new(6, "Expert", SkillLevel: 20, Depth: 16, MoveTimeMs: 1500, RandomChance: 0.0),
     ];
 
+    private static readonly Dictionary<string, string> RussianNames = new()
+    {
+        ["First game"] = "Первая партия",
+        ["Learner"] = "Новичок",
+        ["Beginner"] = "Начинающий",
+        ["Casual"] = "Любитель",
+        ["Club"] = "Клубный игрок",
+        ["Expert"] = "Эксперт",
+    };
+
+    private static readonly Dictionary<string, string> PolishNames = new()
+    {
+        ["First game"] = "Pierwsza partia",
+        ["Learner"] = "Nowicjusz",
+        ["Beginner"] = "Początkujący",
+        ["Casual"] = "Amator",
+        ["Club"] = "Klubowicz",
+        ["Expert"] = "Ekspert",
+    };
+
     /// <summary>
     /// The strength a question is answered at, never a level the page offers. A hint
     /// asked at the opponent's level would sometimes recommend the blunder that makes
     /// the weakest opponent feel like a first game. Depth is modest because the answer
     /// is drawn while the player waits.
     /// </summary>
-    public static Level Coach { get; } =
-        new(Index: 0, Name: "Coach", SkillLevel: 20, Depth: 12, MoveTimeMs: 600, RandomChance: 0.0);
+    public static Level Coach { get; } = new(Index: 0, Name: "Coach", SkillLevel: 20, Depth: 12, MoveTimeMs: 600, RandomChance: 0.0);
 
     /// <summary>
     /// The strength a move is judged at, never a level the page offers. Depth only and no
@@ -52,6 +71,18 @@ public sealed record Level(
 
     /// <summary>Whether the page offers the last move back when the computer takes a real piece here.</summary>
     public bool OffersTakeBack => Help?.OffersTakeBack ?? false;
+
+    /// <summary>
+    /// The level's name in the language in play. The record's <see cref="Name"/> stays the
+    /// stable English identity: a published puzzle set's path is built from it, and the level
+    /// a browser keeps is its index, so translating the display name moves no file.
+    /// </summary>
+    public string NameFor(Language language) => language switch
+    {
+        Language.Russian => RussianNames.GetValueOrDefault(Name, Name),
+        Language.Polish => PolishNames.GetValueOrDefault(Name, Name),
+        _ => Name,
+    };
 
     public static Level Weakest => All[0];
 

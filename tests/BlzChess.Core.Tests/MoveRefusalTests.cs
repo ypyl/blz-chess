@@ -30,6 +30,20 @@ public class MoveRefusalTests
         Assert.Equal("Your knight cannot go there.", said);
     }
 
+    [Fact]
+    public void ARefusalIsSaidInTheLanguageInPlay()
+    {
+        Assert.Equal(
+            "Skoczek nie może tam pójść.",
+            MoveRefusal.Explain(At(Fen.StartingPosition), Color.White, Sq("g1"), Sq("a5"), Language.Polish));
+        Assert.Equal(
+            "Конь не может пойти туда.",
+            MoveRefusal.Explain(At(Fen.StartingPosition), Color.White, Sq("g1"), Sq("a5"), Language.Russian));
+        Assert.Equal(
+            "Король под шахом.",
+            MoveRefusal.Explain(At(InCheck), Color.White, Squares.None, Sq("a3"), Language.Russian));
+    }
+
     [Fact(DisplayName = "A piece with nowhere to go says so")]
     public void APieceWithNowhereToGoSaysSo()
     {

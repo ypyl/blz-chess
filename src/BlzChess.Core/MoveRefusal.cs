@@ -13,7 +13,7 @@ public static class MoveRefusal
     /// Nothing when the tap plays a move, picks up a piece that can move, or touches nothing
     /// of the player's: those taps were not refused.
     /// </summary>
-    public static string? Explain(Position position, Color player, int selected, int square)
+    public static string? Explain(Position position, Color player, int selected, int square, Language language = Language.English)
     {
         ArgumentNullException.ThrowIfNull(position);
 
@@ -35,13 +35,13 @@ public static class MoveRefusal
         {
             return legal.Any(move => move.From == square)
                 ? null
-                : Why(position, tapped, nowhereToGo: true);
+                : Why(position, tapped, nowhereToGo: true, language);
         }
 
         return selected != Squares.None
             && position[selected] is { } picked
             && picked.Color == player
-                ? Why(position, picked, nowhereToGo: false)
+                ? Why(position, picked, nowhereToGo: false, language)
                 : null;
     }
 
@@ -50,12 +50,11 @@ public static class MoveRefusal
     /// it is the rule a beginner does not know they are breaking. Then the piece's own
     /// trouble, which a beginner cannot see: a pinned piece looks exactly like a free one.
     /// </summary>
-    private static string Why(Position position, Piece piece, bool nowhereToGo) =>
+    private static string Why(Position position, Piece piece, bool nowhereToGo, Language language) =>
         MoveGenerator.IsInCheck(position)
-            ? "Your king is in check."
-            : nowhereToGo
-                ? $"Your {Name(piece)} has nowhere to go."
-                : $"Your {Name(piece)} cannot go there.";
-
-    private static string Name(Piece piece) => piece.Type.ToString().ToLowerInvariant();
+            ? PageWords.Of(Phrase.KingInCheck, language)
+            : PageWords.Format(
+                nowhereToGo ? Phrase.NowhereToGo : Phrase.CannotGoThere,
+                language,
+                PieceWords.Sentence(piece.Type, language));
 }

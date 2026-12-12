@@ -41,11 +41,20 @@ counts files better with clean squares than with labels in the corners).
   status is one reserved line with an ellipsis on a narrow window, and "Knight taken.
   Undo?" fits where "Your white knight was taken. Take it back?" does not. The offer adds
   a way back, not a fact: the shelf already shows the piece that went.
-- The header holds the level and the actions, nothing else. The status lives under
+- The header holds the level, the language, and the actions, nothing else. The status lives under
   the board, centered, in a slot with its own reserved height, so "Your move",
   "Thinking" and the result take the same room and the board never moves: the shell
   is centred vertically, and a line below the board that grew would shift the board
   above it.
+- The language is the header's second list, beside the opponent: English, Russian, and Polish,
+  each named in the language in play, so a Russian page lists Английский, Русский, Польский.
+  It uses the level list's styling at a fixed 8rem, because the names are short and the level
+  list needs the flexible share of the row; below 40rem the two lists share the first row and
+  the actions keep the second, because one row cannot hold all three without squeezing the
+  level list. Both lists are choices for the whole page, and a player who
+  reads Russian should not have to find the way to it in English. The app's name, the names
+  of the squares, and chess notation stay as they are in every language; everything else is
+  translated.
 - A phone gets a phone's type size. The page's type scale is derived from the board's width
   so that type and board stay in proportion on a narrow window, and on a phone it lands on
   its floor: 12.8-pixel words inside finger-sized boxes, which read as small whatever the
@@ -63,11 +72,12 @@ counts files better with clean squares than with labels in the corners).
   square is 46.8 on a 390-pixel phone, because eight of them at 48 need 384 pixels, and a
   chessboard's squares touch each other by definition, which is the case the guidance names
   when it says close-together targets cannot be expanded without overlapping. On the 411
-  pixel phone this was measured on a square is 49.4. Below 480 pixels of window width the
-  header gives up its one row and takes two, the level list across the first and the actions
-  under it: a finger-sized list beside four finger-sized actions does not fit one row, and the
-  control that gets squeezed is the one to be hit. The one link in the app, on the not-found
-  page, gets the same 48-pixel box as a button, with its text centred in it.
+  pixel phone this was measured on a square is 49.4. Below 640 pixels of window width the
+  header gives up its one row and takes two, the level and the language across the first and
+  the actions under them: a finger-sized list beside a finger-sized language list and four
+  finger-sized actions does not fit one row, and the control that gets squeezed is the one to
+  be hit. The one link in the app, on the not-found page, gets the same 48-pixel box as a
+  button, with its text centred in it.
 - The build names itself in the bottom right corner: the release when the build is exactly a
   release, and the release plus what came after it when the build is newer, in the muted
   grey of the status line at the smallest size on the scale. Fixed to the corner rather than
@@ -207,7 +217,8 @@ one picture. The pieces are the indicator; there is no text, no number, nothing 
 on the page.
 
 The loading view is laid out as the game view: the same shell, a header row whose
-three slots are invisible placeholders, and the same board. Its squares follow the
+three slots — the level, the language, and the action — are invisible placeholders, and the same
+board. Its squares follow the
 same parity as the game board, a8 light and a1 dark, and `scripts/verify.sh` asserts
 that on the static markup because nothing derives it for them. So the board is the
 same size and in the same place before and after the app takes over, and nothing

@@ -22,7 +22,7 @@ const between = (from, to) => {
 };
 
 test("One control turns the board into a puzzle", () => {
-  assert.match(page, /aria-label="Puzzles"/, "no control offers the puzzles");
+  assert.match(page, /aria-label="@W\(Phrase\.Puzzles\)"/, "no control offers the puzzles");
   assert.match(page, /@onclick="TogglePuzzles"/, "the control does nothing");
   assert.match(page, /aria-pressed="@\(_puzzling/, "the control does not say which board is showing");
   assert.match(page, /class="ghost icon @\(_puzzling \? "on" : null\)"/, "the control shows no state");
