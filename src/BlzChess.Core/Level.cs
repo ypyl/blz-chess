@@ -29,10 +29,10 @@ public sealed record Level(
     private static readonly Dictionary<string, string> RussianNames = new()
     {
         ["First game"] = "Первая партия",
-        ["Learner"] = "Новичок",
-        ["Beginner"] = "Начинающий",
+        ["Learner"] = "Ученик",
+        ["Beginner"] = "Новичок",
         ["Casual"] = "Любитель",
-        ["Club"] = "Клубный игрок",
+        ["Club"] = "Клуб",
         ["Expert"] = "Эксперт",
     };
 

@@ -27,14 +27,15 @@
             }
         </select>
         @* The words are the player's, and a player who reads Russian should not have to find the
-           way to it in English. The list is the second choice in the header, beside the opponent. *@
+           way to it in English. The codes are compact because the level list needs the row: the
+           first visit already opens in the browser's language, so this list is for changing it. *@
         <select class="level-select language-select"
                 aria-label="@W(Phrase.Language)"
                 value="@Lang.Code()"
                 @onchange="OnLanguageChangedAsync">
             @foreach (var language in Languages.All)
             {
-                <option value="@language.Code()">@language.DisplayName(Lang)</option>
+                <option value="@language.Code()">@language.Code().ToUpperInvariant()</option>
             }
         </select>
         <div class="actions">

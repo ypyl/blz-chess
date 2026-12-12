@@ -46,15 +46,15 @@ counts files better with clean squares than with labels in the corners).
   "Thinking" and the result take the same room and the board never moves: the shell
   is centred vertically, and a line below the board that grew would shift the board
   above it.
-- The language is the header's second list, beside the opponent: English, Russian, and Polish,
-  each named in the language in play, so a Russian page lists Английский, Русский, Польский.
-  It uses the level list's styling at a fixed 8rem, because the names are short and the level
-  list needs the flexible share of the row; below 40rem the two lists share the first row and
-  the actions keep the second, because one row cannot hold all three without squeezing the
-  level list. Both lists are choices for the whole page, and a player who
-  reads Russian should not have to find the way to it in English. The app's name, the names
-  of the squares, and chess notation stay as they are in every language; everything else is
-  translated.
+- The language is the header's second list, beside the opponent: a compact list of the codes
+  EN, RU, and PL, with the word for "language" as its accessible name. The codes are the same in
+  every language, like the names of the squares, and the list is small because the level list
+  needs the row. The first visit already opens in the browser's Russian or Polish, so the list is
+  for changing the language rather than for finding the page. It uses the level list's styling at
+  3.5rem; below 40rem the two lists share the first row and the actions keep the second, because
+  one row cannot hold all three without squeezing the level list. A player who reads Russian
+  should not have to find the way to it in English. The app's name, the names of the squares, and
+  chess notation stay as they are in every language; everything else is translated.
 - A phone gets a phone's type size. The page's type scale is derived from the board's width
   so that type and board stay in proportion on a narrow window, and on a phone it lands on
   its floor: 12.8-pixel words inside finger-sized boxes, which read as small whatever the

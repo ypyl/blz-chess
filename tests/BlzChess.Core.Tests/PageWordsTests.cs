@@ -29,16 +29,6 @@ public class PageWordsTests
                 }
             }
         }
-
-        foreach (var language in Languages.All.Where(language => language != Language.English))
-        {
-            foreach (var offered in Languages.All)
-            {
-                Assert.NotEqual(
-                    offered.DisplayName(Language.English),
-                    offered.DisplayName(language));
-            }
-        }
     }
 
     [Fact]
