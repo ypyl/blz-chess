@@ -197,6 +197,12 @@
        its height whether or not it holds anything, so turning the marks on cannot move the
        board: the shell is centred, and a row that appeared would push it up. *@
     <p class="legend">
+        @if (_puzzling)
+        {
+            @* The sentence under the status is a live region for as long as a puzzle is showing,
+               so solving one fills it and a reader hears why the idea worked. *@
+            <span class="legend-item" aria-live="polite">@PuzzleExplanation</span>
+        }
         @if (_puzzling && _desk is { BandFinished: true })
         {
             @* The row is reserved and empty on a puzzle board, so this costs no room: a band
@@ -369,6 +375,13 @@
                 : $"Solved. {char.ToUpperInvariant(about[0])}{about[1..]}.";
         }
     }
+
+    /// <summary>
+    /// Why the solved puzzle's idea works, in the row under the status. Empty until the puzzle is
+    /// solved, and empty again when another puzzle is on the board.
+    /// </summary>
+    private string PuzzleExplanation =>
+        _desk?.Run is { Solved: true } run ? PuzzleThemes.Explain(run.Puzzle.Themes) : string.Empty;
 
     /// <summary>
     /// True when the finished level has nothing left to ask for: the address answered that it has

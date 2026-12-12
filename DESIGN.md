@@ -132,8 +132,12 @@ counts files better with clean squares than with labels in the corners).
 - On a puzzle board the status line carries the puzzle's words in the row that already carries
   "Your move.": "Not that move. Look again." after a wrong move, and "Solved. A mate in one."
   once it is done, with the idea named in the page's words rather than the published tag. The
-  tray rows stay, empty: a puzzle is one position and has no shelf, and the rows are what keeps
-  the board from moving between the two boards.
+  row under it explains the idea in one sentence, "A mate in one ends the game at once: the king
+  is attacked and cannot escape.", so a player who does not know the word learns the reason too.
+  The sentence may wrap to a second line on a phone, which grows the reserved row once, when the
+  puzzle is solved and the board is no longer in play. The band-finished line keeps its place
+  beside it. The tray rows stay, empty: a puzzle is one position and has no shelf, and the rows
+  are what keeps the board from moving between the two boards.
 - The marks switch turns on a verdict on each of your moves: a filled disc in the top corner
   of the square the piece landed on, holding a glyph in the page colour. Best is a star on
   the accent gold, good a tick on the secondary grey, dubious a question mark on the deep

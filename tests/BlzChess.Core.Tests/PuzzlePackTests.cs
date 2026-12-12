@@ -55,11 +55,15 @@ public class PuzzlePackTests
     }
 
     [Fact]
-    public void EveryPublishedSetSaysWhatItsPuzzlesAreAbout()
+    public void EveryPublishedSetSaysWhatItsPuzzlesAreAboutAndWhy()
     {
         foreach (var pack in PuzzleSlice.Packs())
         {
-            Assert.All(pack.Book.All, puzzle => Assert.NotEqual(string.Empty, PuzzleThemes.Describe(puzzle.Themes)));
+            Assert.All(pack.Book.All, puzzle =>
+            {
+                Assert.NotEqual(string.Empty, PuzzleThemes.Describe(puzzle.Themes));
+                Assert.NotEqual(string.Empty, PuzzleThemes.Explain(puzzle.Themes));
+            });
         }
     }
 }

@@ -95,6 +95,17 @@ public class PuzzleRunTests
         Assert.Equal("a mate in one", PuzzleThemes.Describe(run.Puzzle.Themes));
     }
 
+    [Fact(DisplayName = "The solved puzzle explains its idea")]
+    public void TheSolvedPuzzleExplainsItsIdea()
+    {
+        var run = MateInOne();
+        run.Play(Sq("f8d8"));
+
+        Assert.Equal(
+            "A mate in one ends the game at once: the king is attacked and cannot escape.",
+            PuzzleThemes.Explain(run.Puzzle.Themes));
+    }
+
     [Fact(DisplayName = "A different mate in one is accepted")]
     public void ADifferentMateInOneIsAccepted()
     {
