@@ -1,0 +1,27 @@
+@inherits LayoutComponentBase
+@using System.Reflection
+@implements IDisposable
+
+@inject LanguagePreference LanguagePreference
+
+@Body
+
+@* The build that is on screen, for whoever has to answer "which version are you running?".
+   Read from the assembly the browser is already running, so it cannot disagree with the
+   code, and named where the page says nothing else: the corner, out of the flow, so it
+   cannot move the board. *@
+<span class="version" title="@Version">@Version</span>
+
+@code {
+    protected override void OnInitialized() => LanguagePreference.Changed += OnLanguageChanged;
+
+    public void Dispose() => LanguagePreference.Changed -= OnLanguageChanged;
+
+    // The layout is its own render tree; a page that changes the language does not re-render
+    // its parent. The fallback name is a word, so it has to follow the language too.
+    private void OnLanguageChanged() => StateHasChanged();
+
+    private string Version =>
+        typeof(App).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+        ?? PageWords.Of(Phrase.Unversioned, LanguagePreference.Current);
+}

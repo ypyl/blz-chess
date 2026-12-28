@@ -1,0 +1,38 @@
+@* One verdict, drawn: a disc with a glyph in the page colour. Used on the square the move
+   landed on and again in the line that explains the marks, so the picture a player learns
+   from is the picture they are shown. Decorative throughout: the words beside it, and the
+   square's own name, are what a reader who cannot see it is given. *@
+<span class="mark @Name" aria-hidden="true">
+    <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        @switch (Quality)
+        {
+            case MoveQuality.Best:
+                <polygon points="16 3 19.7 12.4 29.6 12.9 21.9 19.2 24.5 28.8 16 23.3 7.5 28.8 10.1 19.2 2.4 12.9 12.3 12.4" />
+                break;
+            case MoveQuality.Good:
+                <polyline points="7.5 17 13.5 23 25 8.5" />
+                break;
+            case MoveQuality.Dubious:
+                <path d="M11.8 12.6a4.2 4.2 0 1 1 4.2 6.4v1.6" />
+                <circle cx="16" cy="24.4" r="1.8" />
+                break;
+            default:
+                <line x1="9.5" y1="9.5" x2="22.5" y2="22.5" />
+                <line x1="22.5" y1="9.5" x2="9.5" y2="22.5" />
+                break;
+        }
+    </svg>
+</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public MoveQuality Quality { get; set; }
+
+    private string Name => Quality switch
+    {
+        MoveQuality.Best => "best",
+        MoveQuality.Good => "good",
+        MoveQuality.Dubious => "dubious",
+        _ => "bad",
+    };
+}

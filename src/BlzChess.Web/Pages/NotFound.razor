@@ -1,0 +1,8 @@
+@page "/not-found"
+@inject LanguagePreference LanguagePreference
+
+<main class="shell">
+    <h1>@PageWords.Of(Phrase.NotFoundTitle, LanguagePreference.Current)</h1>
+    <p class="lede">@PageWords.Of(Phrase.NotFoundLede, LanguagePreference.Current)</p>
+    <a href="">@PageWords.Of(Phrase.BackToBoard, LanguagePreference.Current)</a>
+</main>

@@ -1,0 +1,35 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\BlzChess.Core\BlzChess.Core.csproj" />
+  </ItemGroup>
+
+  <!-- The slice the app ships, so the tests hold the real file to the rules rather than a
+       fixture written to pass. It covers the carried set; the sets published beside it are
+       embedded under their own names, so a file a player can be served is held to the same
+       rules and to the name the page builds for it. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\src\BlzChess.Web\Data\puzzles.csv" LogicalName="puzzles.csv" />
+    <EmbeddedResource Include="..\..\src\BlzChess.Web\wwwroot\puzzles\*.csv"
+                      LogicalName="puzzles/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,68 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+    <ServiceWorkerAssetsManifest>service-worker-assets.js</ServiceWorkerAssetsManifest>
+    <!-- GitHub Pages cannot negotiate per-file precompressed assets, so publish
+         ships plain files and lets the CDN compress at the edge. -->
+    <EnableDefaultCompressionFormats>false</EnableDefaultCompressionFormats>
+    <!-- No lock file here: the wasm-tools workload injects SDK packs whose
+         content hash differs between the Windows and Linux installs, so a lock
+         file written here fails NU1403 on the runner. The SDK pin in global.json
+         and the pinned package versions above are this project's guard.
+         shortcut: lock file off, turn it back on when the workload packs hash
+         the same across operating systems. -->
+    <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
+  </PropertyGroup>
+
+  <!-- The page names the build it came from, so the first question support asks has an
+       answer on the page. `git describe` answers with the release tag when the build is
+       exactly that release, and adds the commits since it and the short hash when the
+       build is later, so two builds of one release can still be told apart. A source
+       drop with no git cannot know, and says so rather than borrowing a version.
+       Without git's dirty marker: the deploy rewrites the shell's base path before
+       publishing, so every deployed build would carry it and it would say nothing. -->
+  <Target Name="VersionFromGit" BeforeTargets="GetAssemblyAttributes">
+    <Exec Command="git describe --tags --always"
+          WorkingDirectory="$(MSBuildThisFileDirectory)"
+          ConsoleToMSBuild="true"
+          IgnoreExitCode="true"
+          ContinueOnError="true"
+          StandardOutputImportance="low"
+          StandardErrorImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_GitDescribe" />
+    </Exec>
+    <PropertyGroup>
+      <_ProductTagPrefix>blz-chess-</_ProductTagPrefix>
+      <_VersionLabel>$([System.String]::Copy('$(_GitDescribe)').Trim())</_VersionLabel>
+      <_VersionLabel Condition="$(_VersionLabel.StartsWith('$(_ProductTagPrefix)'))">$(_VersionLabel.Substring($(_ProductTagPrefix.Length)))</_VersionLabel>
+      <_VersionLabel Condition="'$(_VersionLabel)' == ''">0.0.0-unknown</_VersionLabel>
+      <InformationalVersion>$(_VersionLabel)</InformationalVersion>
+    </PropertyGroup>
+  </Target>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="11.0.1" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- The puzzle slice is embedded rather than served: a resource cannot 404, the deploy's
+       base-path rewrite does not touch it, and it needs no entry in the service worker's
+       install list. `scripts/build-puzzles.mjs` writes Data/puzzles.csv; its provenance is in
+       Data/README.md. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Data\puzzles.csv" LogicalName="puzzles.csv" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ServiceWorker Include="wwwroot\service-worker.js" PublishedContent="wwwroot\service-worker.published.js" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BlzChess.Core\BlzChess.Core.csproj" />
+  </ItemGroup>
+
+</Project>
